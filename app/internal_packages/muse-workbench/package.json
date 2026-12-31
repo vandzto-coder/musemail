@@ -1,0 +1,11 @@
+{
+  "name": "muse-workbench-ui",
+  "version": "1.0.0",
+  "main": "./lib/main",
+  "title": "Muse Workbench",
+  "description": "Muse Workbench project overview and read-only business context",
+  "license": "GPL-3.0",
+  "private": true,
+  "engines": { "mailspring": "*" },
+  "windowTypes": { "default": true, "composer": true }
+}

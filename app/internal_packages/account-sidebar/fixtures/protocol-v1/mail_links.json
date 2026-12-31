@@ -1,0 +1,174 @@
+{
+  "mail_links": [
+    {
+      "date_utc": "2026-12-28T03:38:00Z",
+      "deadline": null,
+      "derived_from": null,
+      "dir_ids": [
+        "dir_proj_alpha_7inch"
+      ],
+      "direction": "in",
+      "mail_key": "mk_e7cf3b9ef73d5718849c8077d09decaa",
+      "primary_dir_id": "dir_proj_alpha_7inch",
+      "seen_via": [
+        "forward"
+      ],
+      "summary": "催问 PO1001 出货进度，要可出货日期",
+      "thread_key": "tk_0123456789abcdef",
+      "todo": null,
+      "urgent": false,
+      "message_id_hash": "f00e8db728df3bfece0285d4b11fef80a8a8ea6fdc3b4270b4a71c6cf64c190e",
+      "from_hash": "f5be576e8f82c32209e1032f2657e85bd4675f78acdd2718fc577745a2331839",
+      "subject_hash": "504dcd09a2812139093bc1169b041b244a3c462d3ca54c407f14dd0edfc1c764",
+      "date_estimated": false,
+      "project_ids": [
+        "proj_alpha_7inch"
+      ],
+      "customer_ids": [
+        "cust_alpha"
+      ]
+    },
+    {
+      "date_utc": "2026-12-28T06:00:00Z",
+      "deadline": null,
+      "derived_from": null,
+      "dir_ids": [
+        "dir_proj_alpha_7inch",
+        "dir_proj_alpha_7inch_ship"
+      ],
+      "direction": "out",
+      "mail_key": "mk_c2a0ac0c485954249053aceb6647d382",
+      "primary_dir_id": "dir_proj_alpha_7inch",
+      "seen_via": [
+        "bcc"
+      ],
+      "summary": "已回复可出货日期",
+      "thread_key": "tk_0123456789abcdef",
+      "todo": null,
+      "urgent": false,
+      "message_id_hash": "7c1a713ffd8360dbf22ec60a9f72bee3f464c24d28377c2750916ab08c17fe70",
+      "from_hash": "55ad97c58c3fb99dbfda779f00737a1177f50d86784e3482b29ff8521308269c",
+      "subject_hash": "d6bc73a927e90eb669793d9e221239189db080ee994584cdd9bdf700304b48eb",
+      "date_estimated": false,
+      "project_ids": [
+        "proj_alpha_7inch"
+      ],
+      "customer_ids": [
+        "cust_alpha"
+      ]
+    },
+    {
+      "date_utc": "2026-12-24T11:07:00Z",
+      "deadline": null,
+      "derived_from": null,
+      "dir_ids": [
+        "dir_alpha_general",
+        "dir_cat_finance"
+      ],
+      "direction": "in",
+      "mail_key": "mk_82592b85ed5b5504acc06a0cdf98919b",
+      "primary_dir_id": "dir_cat_finance",
+      "seen_via": [
+        "forward"
+      ],
+      "summary": "发来付款明细，待确认实际到账",
+      "thread_key": "tk_2123456789abcdef",
+      "todo": "财务确认到账",
+      "urgent": false,
+      "message_id_hash": "67a8b3b5b3c93a5fc972a24c5167b9609bc0a2c17379324a2e5c76760262ba53",
+      "from_hash": "f5be576e8f82c32209e1032f2657e85bd4675f78acdd2718fc577745a2331839",
+      "subject_hash": "3c9e5d36715c0027873daca3241a3485583ee46804b106617ecdc827b09bcc6c",
+      "date_estimated": false,
+      "project_ids": [],
+      "customer_ids": [
+        "cust_alpha"
+      ]
+    },
+    {
+      "date_utc": "2026-12-24T09:57:00Z",
+      "deadline": null,
+      "derived_from": null,
+      "dir_ids": [
+        "dir_proj_beta_75"
+      ],
+      "direction": "in",
+      "mail_key": "mk_dbea1bb19e3b5510b35f517b319fd4da",
+      "primary_dir_id": "dir_proj_beta_75",
+      "seen_via": [
+        "forward"
+      ],
+      "summary": "终端决定进样品阶段，要两款样品报价",
+      "thread_key": "tk_3123456789abcdef",
+      "todo": "发修订报价",
+      "urgent": false,
+      "message_id_hash": "8766dd8ff3b4e24af389401b6594ea1495102ce5bf1ba99b95413c76a3649543",
+      "from_hash": "20a01747492fbab093123eab101e5c2e29ebaae8275f4aaeeaadbbe918986bd9",
+      "subject_hash": "31ebd7a72e1f1400a512f14c4bd3a962402051565432cbd24c4231c64b49039d",
+      "date_estimated": false,
+      "project_ids": [
+        "proj_beta_75"
+      ],
+      "customer_ids": [
+        "cust_beta"
+      ]
+    },
+    {
+      "date_utc": "2026-12-25T05:55:00Z",
+      "deadline": null,
+      "derived_from": "mk_dbea1bb19e3b5510b35f517b319fd4da",
+      "dir_ids": [
+        "dir_proj_beta_75"
+      ],
+      "direction": "out",
+      "mail_key": "mk_8f9d7f3693345eab9a8e69431b4097d6",
+      "primary_dir_id": "dir_proj_beta_75",
+      "seen_via": [
+        "bcc"
+      ],
+      "summary": "手动转发副本示例：独立 mail_key，derived_from 指向原邮件",
+      "thread_key": "tk_4123456789abcdef",
+      "todo": null,
+      "urgent": false,
+      "message_id_hash": "3d30e06ad159aaec31d512139f894ced9f00fdb20b3caacb037edacba56014f4",
+      "from_hash": "55ad97c58c3fb99dbfda779f00737a1177f50d86784e3482b29ff8521308269c",
+      "subject_hash": "cf736397509e51000a8ec71bd3ba491f22c18858ed2ccc17236b2f0e16d8806b",
+      "date_estimated": false,
+      "project_ids": [
+        "proj_beta_75"
+      ],
+      "customer_ids": [
+        "cust_beta"
+      ]
+    },
+    {
+      "date_utc": "2026-12-28T06:04:19Z",
+      "deadline": null,
+      "derived_from": null,
+      "dir_ids": [
+        "dir_sys_internal",
+        "dir_proj_alpha_7inch"
+      ],
+      "direction": "in",
+      "mail_key": "mk_b613025bdc1857d4a9662edfa124c732",
+      "primary_dir_id": "dir_proj_alpha_7inch",
+      "seen_via": [
+        "forward"
+      ],
+      "summary": "内部入库通知示例：Message-ID 缺失时靠指纹层匹配",
+      "thread_key": "tk_5123456789abcdef",
+      "todo": null,
+      "urgent": false,
+      "message_id_hash": null,
+      "from_hash": "30bbd1a31ed26ccfef872ddec3de830c2c1b88524a8da06b435eef6b11c5560d",
+      "subject_hash": "15af756fc56c7a15af254a8f0ac9ed26818b383a8cc82d9c24ac35e3979bdfb6",
+      "date_estimated": false,
+      "project_ids": [
+        "proj_alpha_7inch"
+      ],
+      "customer_ids": [
+        "cust_alpha"
+      ]
+    }
+  ],
+  "mail_aliases": []
+}

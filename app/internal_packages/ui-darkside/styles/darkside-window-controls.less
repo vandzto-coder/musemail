@@ -1,0 +1,90 @@
+@import 'ui-variables';
+
+.toolbar-window-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 0 @sidebar-margin /*rtl:ignore*/;
+  min-width: 50px;
+  width: 50px;
+}
+
+// The base macOS styles size the controls to their buttons (`align-self:
+// flex-start`) and position them with a margin-top, which `margin: 0` above
+// cancels. Center them in the bar instead, keeping them sized to the buttons
+// so the strip below still drags the window.
+body.platform-darwin .toolbar-window-controls {
+  align-self: center;
+}
+
+.toolbar-window-controls button {
+  background-color: @sidebar-text;
+  background-image: none !important;
+  float: none;
+  opacity: 0.5;
+  margin: 0;
+  transform: scaleY(0.5);
+  border-radius: 2px;
+  transition-duration: 150ms;
+  transition-property: border-radius, opacity, transform;
+}
+body.platform-linux .toolbar-window-controls button {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+}
+
+.toolbar-window-controls:hover button {
+  opacity: 1;
+  border-radius: 50%;
+  transform: scaleY(1);
+}
+
+.toolbar-window-controls .close {
+  background-color: @danger;
+}
+
+.toolbar-window-controls .minimize {
+  background-color: @minimize;
+}
+
+.toolbar-window-controls .maximize {
+  background-color: @maximize;
+}
+
+.is-blurred {
+  .toolbar-window-controls .close,
+  .toolbar-window-controls .minimize,
+  .toolbar-window-controls .maximize {
+    background-color: fade(@sidebar-text, 50%);
+  }
+}
+
+// Compose Button Overrides
+.sheet-toolbar .btn.btn-toolbar.item-compose {
+  color: @sidebar-text;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px @sidebar-text;
+  opacity: 0.5;
+  transition: opacity 200ms;
+  &:hover {
+    opacity: 1;
+  }
+  &:disabled,
+  &:disabled:hover {
+    opacity: 0.3;
+  }
+}
+
+// Compose button icon color
+.sheet-toolbar .btn.btn-toolbar.item-compose svg {
+  color: @sidebar-text;
+}
+
+// Activity List
+.activity-list-container {
+  .disclosure-triangle div {
+    margin-left: 4px;
+    margin-top: -2px;
+  }
+}

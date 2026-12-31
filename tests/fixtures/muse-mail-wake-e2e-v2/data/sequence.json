@@ -1,0 +1,205 @@
+{
+  "mailbox_key": "synthetic-e2e",
+  "revision_range": [
+    1,
+    12
+  ],
+  "steps": [
+    {
+      "client_behavior": "E01 出现在 root，身份 exact 可挂载",
+      "counts": {
+        "customers": 2,
+        "directories": 3,
+        "mails": 1,
+        "projects": 2
+      },
+      "dir": "data/sequence/rev-001",
+      "mail_keys": [
+        "mk_E01"
+      ],
+      "name": "新增 E01 待归属（root）",
+      "revision": 1
+    },
+    {
+      "client_behavior": "dir_a 出现 E01 并自动挂载",
+      "counts": {
+        "customers": 2,
+        "directories": 3,
+        "mails": 1,
+        "projects": 2
+      },
+      "dir": "data/sequence/rev-002",
+      "mail_keys": [
+        "mk_E01"
+      ],
+      "name": "新增 E01 归属 proj_a（exact 身份）",
+      "revision": 2
+    },
+    {
+      "client_behavior": "两封出现在 root",
+      "counts": {
+        "customers": 2,
+        "directories": 3,
+        "mails": 3,
+        "projects": 2
+      },
+      "dir": "data/sequence/rev-003",
+      "mail_keys": [
+        "mk_E01",
+        "mk_E02",
+        "mk_E03"
+      ],
+      "name": "批量新增 E02/E03 待归属",
+      "revision": 3
+    },
+    {
+      "client_behavior": "dir_a 两封、dir_b 一封",
+      "counts": {
+        "customers": 2,
+        "directories": 3,
+        "mails": 3,
+        "projects": 2
+      },
+      "dir": "data/sequence/rev-004",
+      "mail_keys": [
+        "mk_E01",
+        "mk_E02",
+        "mk_E03"
+      ],
+      "name": "批量新增 E02/E03",
+      "revision": 4
+    },
+    {
+      "client_behavior": "侧栏标题刷新，关联不变",
+      "counts": {
+        "customers": 2,
+        "directories": 3,
+        "mails": 3,
+        "projects": 2
+      },
+      "dir": "data/sequence/rev-005",
+      "mail_keys": [
+        "mk_E01",
+        "mk_E02",
+        "mk_E03"
+      ],
+      "name": "状态更新 proj_a 标题",
+      "revision": 5
+    },
+    {
+      "client_behavior": "E03 移到 dir_a",
+      "counts": {
+        "customers": 2,
+        "directories": 3,
+        "mails": 3,
+        "projects": 2
+      },
+      "dir": "data/sequence/rev-006",
+      "mail_keys": [
+        "mk_E01",
+        "mk_E02",
+        "mk_E03"
+      ],
+      "name": "重新归属 E03 B→A",
+      "revision": 6
+    },
+    {
+      "client_behavior": "E02 消失，其余保留",
+      "counts": {
+        "customers": 2,
+        "directories": 3,
+        "mails": 2,
+        "projects": 2
+      },
+      "dir": "data/sequence/rev-007",
+      "mail_keys": [
+        "mk_E01",
+        "mk_E03"
+      ],
+      "name": "隐私排除 E02",
+      "revision": 7
+    },
+    {
+      "client_behavior": "E02 原归属重现",
+      "counts": {
+        "customers": 2,
+        "directories": 3,
+        "mails": 3,
+        "projects": 2
+      },
+      "dir": "data/sequence/rev-008",
+      "mail_keys": [
+        "mk_E01",
+        "mk_E02",
+        "mk_E03"
+      ],
+      "name": "隐私恢复 E02",
+      "revision": 8
+    },
+    {
+      "client_behavior": "E03 消失，E01/E02 保留",
+      "counts": {
+        "customers": 2,
+        "directories": 3,
+        "mails": 2,
+        "projects": 2
+      },
+      "dir": "data/sequence/rev-009",
+      "mail_keys": [
+        "mk_E01",
+        "mk_E02"
+      ],
+      "name": "撤销 E03 关联",
+      "revision": 9
+    },
+    {
+      "client_behavior": "发布成功，dir_a 保留 project_id=null，邮件与客户关系保留",
+      "counts": {
+        "customers": 2,
+        "directories": 3,
+        "mails": 2,
+        "projects": 1
+      },
+      "dir": "data/sequence/rev-010",
+      "mail_keys": [
+        "mk_E01",
+        "mk_E02"
+      ],
+      "name": "单独撤销 proj_a（目录悬空修复）",
+      "revision": 10
+    },
+    {
+      "client_behavior": "dir_a customer_id=null，邮件保留 root/dir_a",
+      "counts": {
+        "customers": 1,
+        "directories": 3,
+        "mails": 2,
+        "projects": 1
+      },
+      "dir": "data/sequence/rev-011",
+      "mail_keys": [
+        "mk_E01",
+        "mk_E02"
+      ],
+      "name": "单独撤销 cust_a",
+      "revision": 11
+    },
+    {
+      "client_behavior": "tombstone，邮件回退 root_inbox",
+      "counts": {
+        "customers": 1,
+        "directories": 2,
+        "mails": 2,
+        "projects": 1
+      },
+      "dir": "data/sequence/rev-012",
+      "mail_keys": [
+        "mk_E01",
+        "mk_E02"
+      ],
+      "name": "撤销目录 dir_a",
+      "revision": 12
+    }
+  ],
+  "synthetic_only": true
+}

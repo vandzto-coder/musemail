@@ -1,0 +1,159 @@
+{
+  "directories": [
+    {
+      "created_at": "2026-12-01T09:00:00+08:00",
+      "customer_id": "cust_alpha",
+      "dir_id": "dir_cust_alpha",
+      "kind": "customer",
+      "name": "Alpha Displays",
+      "order": 10,
+      "parent_id": null,
+      "project_id": null,
+      "updated_at": "2026-12-28T17:30:00+08:00",
+      "mount": {
+        "path": "INBOX.Alpha"
+      },
+      "render": "anchor"
+    },
+    {
+      "created_at": "2026-12-01T09:00:00+08:00",
+      "customer_id": "cust_alpha",
+      "dir_id": "dir_proj_alpha_7inch",
+      "kind": "project",
+      "name": "7 inch 800x480 PO1001",
+      "order": 10,
+      "parent_id": "dir_cust_alpha",
+      "project_id": "proj_alpha_7inch",
+      "updated_at": "2026-12-28T17:30:00+08:00"
+    },
+    {
+      "created_at": "2026-12-20T09:00:00+08:00",
+      "customer_id": "cust_alpha",
+      "dir_id": "dir_proj_alpha_7inch_ship",
+      "kind": "category",
+      "name": "出货",
+      "order": 10,
+      "parent_id": "dir_proj_alpha_7inch",
+      "project_id": "proj_alpha_7inch",
+      "updated_at": "2026-12-28T17:30:00+08:00"
+    },
+    {
+      "created_at": "2026-12-10T09:00:00+08:00",
+      "customer_id": "cust_alpha",
+      "dir_id": "dir_proj_alpha_sample",
+      "kind": "project",
+      "name": "10.1 inch 样品",
+      "order": 20,
+      "parent_id": "dir_cust_alpha",
+      "project_id": "proj_alpha_sample",
+      "updated_at": "2026-12-28T17:30:00+08:00"
+    },
+    {
+      "created_at": "2026-12-05T09:00:00+08:00",
+      "customer_id": "cust_beta",
+      "dir_id": "dir_cust_beta",
+      "kind": "customer",
+      "name": "Beta Components",
+      "order": 20,
+      "parent_id": null,
+      "project_id": null,
+      "updated_at": "2026-12-28T17:30:00+08:00",
+      "mount": {
+        "role": "inbox"
+      },
+      "render": "node"
+    },
+    {
+      "created_at": "2026-12-05T09:00:00+08:00",
+      "customer_id": "cust_beta",
+      "dir_id": "dir_proj_beta_75",
+      "kind": "project",
+      "name": "7.5 inch 定制样品",
+      "order": 10,
+      "parent_id": "dir_cust_beta",
+      "project_id": "proj_beta_75",
+      "updated_at": "2026-12-28T17:30:00+08:00"
+    },
+    {
+      "created_at": "2026-12-01T09:00:00+08:00",
+      "customer_id": null,
+      "dir_id": "dir_cat_finance",
+      "kind": "category",
+      "name": "财务付款",
+      "order": 10,
+      "parent_id": null,
+      "project_id": null,
+      "updated_at": "2026-12-28T17:30:00+08:00",
+      "mount": {
+        "role": "inbox"
+      },
+      "render": "node"
+    },
+    {
+      "created_at": "2026-12-01T09:00:00+08:00",
+      "customer_id": null,
+      "dir_id": "dir_sys_unsorted",
+      "kind": "system",
+      "name": "待分类",
+      "order": 30,
+      "parent_id": null,
+      "project_id": null,
+      "updated_at": "2026-12-28T17:30:00+08:00",
+      "mount": {
+        "role": "inbox"
+      },
+      "render": "node"
+    },
+    {
+      "created_at": "2026-12-01T09:00:00+08:00",
+      "customer_id": null,
+      "dir_id": "dir_sys_internal",
+      "kind": "system",
+      "name": "内部",
+      "order": 35,
+      "parent_id": null,
+      "project_id": null,
+      "updated_at": "2026-12-28T17:30:00+08:00",
+      "mount": {
+        "role": "inbox"
+      },
+      "render": "node"
+    },
+    {
+      "dir_id": "dir_alpha_general",
+      "parent_id": "dir_cust_alpha",
+      "name": "客户通用",
+      "kind": "category",
+      "order": 30,
+      "customer_id": "cust_alpha",
+      "project_id": null
+    },
+    {
+      "dir_id": "dir_archive_demo",
+      "parent_id": null,
+      "name": "已归档",
+      "kind": "system",
+      "order": 40,
+      "customer_id": null,
+      "project_id": null,
+      "mount": {
+        "role": "inbox"
+      },
+      "render": "node"
+    }
+  ],
+  "dir_aliases": [
+    {
+      "from_dir_id": "dir_old_alpha_misc",
+      "merged_at": "2026-12-15T10:00:00+08:00",
+      "to_dir_id": "dir_alpha_general"
+    }
+  ],
+  "tombstones": [
+    {
+      "deleted_at": "2026-12-16T10:00:00+08:00",
+      "dir_id": "dir_deleted_demo",
+      "reason": "empty"
+    }
+  ]
+}

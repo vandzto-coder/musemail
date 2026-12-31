@@ -1,0 +1,1069 @@
+@import 'ui-variables';
+
+// Maybe: only the band is striped.
+.band-stripes(@color) {
+  background: ~'repeating-linear-gradient(135deg, @{color} 0 2px, transparent 2px 4px)';
+}
+
+// Every calendar view draws its events with this, so they read as the same object.
+.event-chip() {
+  padding: 2px 4px 2px 8px; // Extra left padding for colored band
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 16px;
+
+  // Focusing an event selects it, which shows instead.
+  &:focus {
+    outline: none;
+  }
+
+  // A solid band in the calendar's color down the left edge
+  &:before {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 100%;
+    left: 0;
+    top: 0;
+    background: var(--event-band-color, rgba(0, 0, 0, 0.3));
+    border-radius: 6px 0 0 6px;
+  }
+
+  // A dashed outline in the calendar's colour, drawn inside the box so the band can sit over its
+  // left edge rather than a pixel in from it.
+  &.awaiting-response,
+  &.cancelled {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1px dashed var(--event-band-color, currentColor);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    &:before {
+      z-index: 1;
+    }
+  }
+
+  &.cancelled {
+    background-color: transparent !important;
+
+    &:before {
+      display: none;
+    }
+
+    // Selected, it takes the tint other events have before selection, not the full fill.
+    &.selected {
+      background-color: ~'color-mix(in srgb, var(--event-band-color) 15%, transparent)' !important;
+
+      .event-bar-end-time {
+        color: var(--event-text-color);
+      }
+    }
+  }
+
+  &.pending:before {
+    .band-stripes(~'var(--event-band-color)');
+  }
+
+  .event-bar-time,
+  .event-bar-end-time {
+    font-size: 11px;
+    font-weight: normal;
+    opacity: 0.7;
+  }
+
+  .event-bar-end-time {
+    flex-shrink: 0;
+    padding-left: 4px;
+    white-space: nowrap;
+    color: var(--event-text-color, inherit);
+  }
+
+  // Selection fills with the calendar's own color
+  &.selected {
+    background-color: var(--event-band-color) !important;
+
+    .event-bar-end-time {
+      color: var(--event-selected-text-color);
+      opacity: 1;
+    }
+
+    // Darkened in OKLCH so the band keeps its hue; mixing toward black greys out pale colors
+    &:before {
+      background: ~'oklch(from var(--event-band-color) calc(l - 0.15) c h)';
+    }
+
+    &.pending:before {
+      .band-stripes(~'oklch(from var(--event-band-color) calc(l - 0.15) c h)');
+    }
+  }
+}
+
+body.platform-win32 {
+  .calendar-source-list {
+    .colored-checkbox {
+      border-radius: 0;
+      .bg-color {
+        border-radius: 0;
+      }
+    }
+  }
+}
+
+// Every gridline, so none reads darker than the rest.
+@calendar-grid-line: fade(@text-color, 6%);
+
+.calendar-source-list {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: @source-list-bg;
+  color: @text-color-subtle;
+  .mini-month-view-wrap {
+    padding: 14px 10px 18px;
+  }
+  .calendar-source-list-wrap {
+    padding: 0 10px 12px;
+    .heading {
+      padding-left: 0;
+    }
+  }
+  .colored-checkbox {
+    position: relative;
+    top: 1px;
+    margin-left: 1px;
+    display: inline-block;
+    border-radius: 3px;
+    width: 12px;
+    height: 12px;
+    // From the row's text, so the empty box shows on any theme's sidebar.
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
+    background: transparent;
+    .bg-color {
+      width: 100%;
+      height: 100%;
+      border-radius: 3px;
+    }
+  }
+  label {
+    padding-left: 0.4em;
+  }
+  .toggle-wrap {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+}
+
+// Takes the sidebar's colours so it follows any theme's sidebar. :where() holds each rule at core
+// specificity: this wins over core by load order, and a theme's .mini-month-view rules still win.
+:where(.calendar-source-list) {
+  .mini-month-view {
+    min-height: 0;
+    background: transparent;
+    border: none;
+    color: inherit;
+
+    .header {
+      padding-top: 0;
+      padding-bottom: 8px;
+      .month-title,
+      .btn-ghost {
+        color: inherit;
+      }
+    }
+
+    .legend .weekday {
+      color: inherit;
+      opacity: 0.5;
+    }
+
+    // Height follows the sidebar's width, keeping each day a little wider than tall.
+    .day-grid {
+      flex: none;
+      aspect-ratio: 7 / (6 * 0.9);
+    }
+    .day-grid .week {
+      min-height: 0;
+    }
+    .day-grid .day {
+      min-height: 0;
+      color: inherit;
+      opacity: 0.3;
+      &.cur-month {
+        color: inherit;
+        opacity: 1;
+      }
+      &.today {
+        color: @accent-primary;
+      }
+      // The band for the days on view marks the date here, not a single filled day.
+      &.cur-day {
+        opacity: 1;
+      }
+      &.cur-day:not(:hover) {
+        background: transparent;
+      }
+    }
+  }
+}
+
+.mailspring-calendar {
+  --grid-line: @calendar-grid-line;
+  height: 100%;
+  display: flex;
+  color: @text-color;
+
+  background: @background-off-primary;
+  .calendar-view {
+    height: 100%;
+    flex: 1;
+    position: relative;
+
+    // Focused only so the arrow keys scroll it, after Esc or a click on an empty slot.
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  // min-width:0: the default min-width:auto sets a floor that makes a heading wider than its column.
+  // One line of text rather than a flex row, so the name and the larger date share a baseline.
+  // Centred as separate boxes they sit 1px apart on a 1x display.
+  .weekday-header {
+    flex: 1;
+    display: block;
+    height: 28px;
+    line-height: 28px;
+    padding-left: 10px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: normal;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: @text-color-subtle;
+
+    .weekday-header-date {
+      margin-left: 6px;
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+    &.is-today {
+      color: @accent-primary;
+      font-weight: @font-weight-semi-bold;
+    }
+  }
+
+  .calendar-title {
+    flex-shrink: 0;
+    padding: 12px 10px 8px;
+    background: @background-primary;
+    font-size: 18px;
+    font-weight: @font-weight-semi-bold;
+    letter-spacing: -0.01em;
+    color: @text-color;
+  }
+
+  .calendar-event {
+    .event-chip();
+    position: absolute;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 9px; // a quarter hour, less the gap between events
+
+    display: flex;
+    flex-direction: column;
+    cursor: default;
+
+    .default-header {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: default;
+      color: var(--event-text-color, inherit);
+      font-weight: @font-weight-medium;
+      opacity: 1;
+      flex-shrink: 0;
+    }
+
+    .event-details {
+      display: flex;
+      flex-direction: column;
+      font-size: 11px;
+      line-height: 14px;
+      font-weight: 400;
+      color: var(--event-text-color, inherit);
+      opacity: 0.75;
+      overflow: hidden;
+
+      .event-time-range {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    // Sized by the time it covers, so a query on its height can place the text.
+    &.vertical {
+      container-type: size;
+      padding-top: 0;
+      padding-bottom: 0;
+
+      // A 15-minute box clips its one line rather than growing to fit it.
+      .default-header,
+      .event-details {
+        line-height: 14px;
+      }
+
+      // Wraps to the lines its box has room for (see title-lines below), ending in an ellipsis.
+      .default-header {
+        margin-top: 2px;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 1;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    &.horizontal {
+      white-space: nowrap;
+      flex-direction: row;
+
+      // Hide event details in horizontal (all-day) view
+      .event-details {
+        display: none;
+      }
+
+      .default-header {
+        flex: 1;
+      }
+    }
+    &.selected {
+      .default-header,
+      .event-details {
+        color: var(--event-selected-text-color);
+      }
+    }
+
+    &.cancelled {
+      .default-header {
+        opacity: 0.5;
+      }
+
+      &.selected {
+        .default-header,
+        .event-details {
+          color: var(--event-text-color);
+        }
+      }
+    }
+
+    // Dragging state - reduce opacity to show original position
+    &.dragging {
+      opacity: 0.4;
+    }
+
+    // Drag preview - synthetic event styling
+    &.drag-preview {
+      opacity: 0.7;
+      outline: 1px dashed var(--event-band-color, inherit);
+      outline-offset: -1px;
+      pointer-events: none;
+      z-index: 1000;
+
+      // The time tooltip hangs above the chip, so the preview itself must not clip.
+      overflow: visible;
+
+      &:before {
+        display: none;
+      }
+
+      .drag-preview-time-tooltip {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: @background-primary;
+        color: @text-color;
+        padding: 4px 8px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 500;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        margin-bottom: 4px;
+      }
+
+      // For horizontal (all-day) events, position tooltip differently
+      &.horizontal .drag-preview-time-tooltip {
+        bottom: auto;
+        top: 100%;
+        margin-bottom: 0;
+        margin-top: 4px;
+      }
+    }
+  }
+
+  .calendar-mouse-handler {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .week-view {
+    height: 100%;
+    // Its z-indexed legend and All Day row would otherwise paint over the sidebar's divider.
+    isolation: isolate;
+
+    @legend-width: 75px;
+
+    .calendar-body-wrap {
+      display: flex;
+      flex-direction: row;
+      position: relative;
+      flex: 1;
+      min-height: 0;
+
+      .calendar-area-wrap {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+      }
+
+      .time-grid-days {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .calendar-legend {
+        width: @legend-width;
+        z-index: 2;
+      }
+
+      // Scrolled by trackpad and wheel; the track would take the grid's width.
+      > .scrollbar-track {
+        display: none;
+      }
+    }
+
+    .week-header {
+      position: relative;
+      background: @background-primary;
+      border-bottom: 1px solid @border-color-divider;
+      flex-shrink: 0;
+    }
+
+    .date-labels {
+      position: absolute;
+      width: 100%;
+      top: 0;
+      left: 0;
+      height: 100%;
+      display: flex;
+    }
+
+    .all-day-events {
+      position: relative;
+      width: auto;
+      z-index: 2;
+      overflow: hidden;
+      // A border, not an inset shadow, so the bars are placed below the line.
+      box-sizing: border-box;
+      border-top: 1px solid @border-color-divider;
+    }
+
+    .all-day-legend {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+      border-top: 1px solid @border-color-divider;
+      box-shadow: 1px 0 0 var(--grid-line);
+      .legend-text {
+        position: static;
+      }
+    }
+
+    .legend-text {
+      font-size: 10px;
+      font-weight: @font-weight-medium;
+      position: absolute;
+      color: @text-color-very-subtle;
+      right: 6px;
+    }
+
+    .date-label-legend {
+      width: @legend-width;
+      position: relative;
+      background: @background-primary;
+      border-bottom: 1px solid @border-color-divider;
+      z-index: 3;
+    }
+
+    .date-labels .weekday-header {
+      scroll-snap-align: start;
+    }
+
+    .event-grid-wrap {
+      flex: 1;
+      overflow: auto;
+      background: @background-primary;
+      box-shadow: inset 0 1px 2.5px rgba(0, 0, 0, 0.04);
+      height: 100%;
+    }
+    .event-grid {
+      display: flex;
+      position: relative;
+    }
+    .event-grid-legend-wrap {
+      overflow: hidden;
+      box-shadow: 1px 0 0 var(--grid-line);
+    }
+    .event-grid-legend {
+      position: relative;
+      background: @background-primary;
+      z-index: 2;
+    }
+    .event-grid-bg-wrap {
+      .event-grid-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+      .cursor {
+        background: rgba(0, 0, 0, 0.04);
+        position: absolute;
+      }
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 0;
+    }
+
+    .event-column {
+      flex: 1;
+      position: relative;
+      height: 100%;
+      z-index: 1;
+      overflow: hidden;
+      box-shadow: 1px 0 0 var(--grid-line);
+      &.weekend {
+        background: rgba(0, 0, 0, 0.02);
+      }
+
+      &:has(.drag-preview) {
+        overflow: visible; // the tooltip is twice a column wide, so the column must not clip it
+        z-index: 4; // or the columns beside it paint over the half that hangs outside
+      }
+    }
+  }
+
+  .month-view {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .month-view-grid-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: @background-primary;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .month-view-weekday-headers {
+      display: flex;
+      border-bottom: 1px solid @border-color-divider;
+      flex-shrink: 0;
+      width: 100%;
+    }
+
+    .month-view-grid {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .month-view-week {
+      box-sizing: border-box;
+      display: flex;
+      position: relative;
+      min-width: 0;
+      width: 100%;
+      border-bottom: 1px solid var(--grid-line);
+    }
+
+    .month-view-day-cell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0; // Allow flex children to shrink
+      box-shadow: inset 1px 0 0 var(--grid-line);
+      overflow: hidden;
+
+      &:first-child {
+        box-shadow: none;
+      }
+
+      &.is-other-month {
+        background: rgba(0, 0, 0, 0.02);
+
+        .month-view-day-number {
+          color: @text-color-very-subtle;
+        }
+        .month-view-day-number:not(.is-month-start) {
+          font-weight: normal;
+        }
+      }
+
+      &.is-today {
+        .month-view-day-number {
+          &.is-today {
+            background-color: @accent-primary;
+            color: @text-color-inverse;
+          }
+        }
+      }
+    }
+
+    @month-view-day-header-height: 32px;
+    @month-view-event-height: 20px;
+
+    .month-view-day-header {
+      height: @month-view-day-header-height;
+      box-sizing: border-box;
+      // Two-digit numbers and month starts begin where the weekday names do (10px in).
+      padding: 4px 8px 4px 5px;
+      flex-shrink: 0;
+    }
+
+    .month-view-day-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+      font-weight: @font-weight-medium;
+      color: @text-color;
+      cursor: pointer;
+      border-radius: 50%;
+
+      &.is-month-start {
+        width: auto;
+        min-width: 24px;
+        padding: 0 5px;
+        border-radius: 12px;
+        font-weight: @font-weight-semi-bold;
+      }
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+      }
+    }
+
+    // The layer passes the pointer through to the cells, so empty space still hit-tests as its day.
+    .month-view-week-bars {
+      position: absolute;
+      top: @month-view-day-header-height;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-auto-rows: @month-view-event-height;
+      row-gap: 3px; // EVENT_GAP in calendar-constants.ts
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .month-view-bar {
+      min-width: 0;
+    }
+
+    .month-view-event {
+      .event-chip();
+      height: @month-view-event-height;
+      min-height: @month-view-event-height;
+      max-height: @month-view-event-height;
+      margin: 0 4px;
+      cursor: default;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      pointer-events: auto;
+
+      &.continues-before {
+        margin-left: 0;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+
+        &:before {
+          display: none;
+        }
+      }
+      &.continues-after {
+        margin-right: 0;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+
+      .month-view-event-title {
+        display: block;
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--event-text-color, inherit);
+        font-weight: @font-weight-medium;
+        opacity: 1;
+      }
+
+      &.selected .month-view-event-title {
+        color: var(--event-selected-text-color);
+        opacity: 1;
+      }
+
+      &.cancelled {
+        .month-view-event-title {
+          opacity: 0.5;
+        }
+
+        &.selected .month-view-event-title {
+          color: var(--event-text-color);
+        }
+      }
+
+      &.drag-preview {
+        opacity: 0.7;
+        outline: 1px dashed var(--event-band-color, inherit);
+        outline-offset: -1px;
+        pointer-events: none;
+        position: relative;
+        overflow: visible; // the time tooltip hangs above the chip, as in the week/day preview
+
+        &:before {
+          display: none;
+        }
+
+        .drag-preview-time-tooltip {
+          position: absolute;
+          top: 100%;
+          left: 50%;
+          transform: translateX(-50%);
+          background: @background-primary;
+          color: @text-color;
+          padding: 4px 8px;
+          border-radius: 3px;
+          font-size: 11px;
+          font-weight: 500;
+          white-space: nowrap;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+          margin-top: 4px;
+          z-index: 100;
+        }
+      }
+
+      &.dragging {
+        opacity: 0.4;
+      }
+    }
+
+    .month-view-overflow {
+      margin: 0 4px;
+      padding: 2px 4px;
+      pointer-events: auto;
+      font-size: 11px;
+      color: @text-color-subtle;
+      cursor: pointer;
+
+      &:hover {
+        color: @text-color;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .current-time-indicator {
+    position: absolute;
+    width: 100%;
+    height: 1px;
+    opacity: 0;
+    border-top: 1px solid color-mix(in srgb, @accent-primary 35%, transparent);
+    z-index: 2;
+    transition: opacity ease-in-out 300ms;
+
+    &.visible {
+      opacity: 1;
+    }
+    .current-time-today {
+      position: absolute;
+      top: -1.5px;
+      height: 2px;
+      background-color: @accent-primary;
+    }
+  }
+
+  // Styled like the mail sidebar's unread count.
+  .legend-text.current-time-label {
+    z-index: 1;
+    right: 2px;
+    height: 15px;
+    padding: 0 5px;
+    line-height: 15px;
+    border-radius: 999px;
+    background: @accent-primary;
+    color: @text-color-inverse;
+    font-weight: @font-weight-semi-bold;
+  }
+
+  .top-banner {
+    color: rgba(33, 99, 146, 0.6);
+    background: @gray-lighter;
+    font-size: 12px;
+    line-height: 25px;
+    text-align: center;
+    box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.07);
+  }
+
+  .calendar-empty-state {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: @background-primary;
+  }
+
+  .calendar-empty-state-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 400px;
+    padding: 40px;
+  }
+
+  .calendar-empty-state-title {
+    font-size: 1.5em;
+    font-weight: @font-weight-thin;
+    color: @text-color;
+    margin: 0 0 8px;
+  }
+
+  .calendar-empty-state-message {
+    font-size: @font-size-small;
+    color: @text-color-very-subtle;
+    line-height: 1.5;
+    margin: 0 0 24px;
+  }
+
+  .agenda-panel {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid @border-color-divider;
+    background: @side-panel-bg;
+
+    // The list starts at the + button's top, so a day heading stuck there centres on the button.
+    @under-new-event: 24px;
+
+    .agenda-scroll-region {
+      flex: 1;
+    }
+
+    .agenda-new-event + .agenda-scroll-region {
+      // Below the button, not beside it.
+      > .scrollbar-track {
+        margin-top: @under-new-event;
+      }
+      // The first heading starts where it sticks, beside the button.
+      .agenda-day:first-child {
+        padding-top: 0;
+      }
+    }
+
+    .agenda-new-event {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: flex-end;
+      padding: 8px 8px 0; // as the event panel's header, which opens in its place
+      margin-bottom: -@under-new-event;
+      pointer-events: none;
+
+      .btn-ghost {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto;
+
+        svg {
+          color: @text-color-subtle;
+        }
+      }
+    }
+
+    .agenda-event-list {
+      padding: 0 14px 14px;
+    }
+
+    .agenda-day {
+      padding: 13px 0 2px;
+    }
+
+    .agenda-day-header {
+      padding: 3px 0 6px; // centres a stuck heading's 18px line on the 24px + button
+      line-height: 18px;
+      position: sticky;
+      top: 0;
+      background: @side-panel-bg;
+      z-index: 1;
+      font-size: 12px;
+      font-weight: @font-weight-semi-bold;
+      color: @text-color-very-subtle;
+
+      &.is-today {
+        color: @accent-primary;
+      }
+    }
+
+    .agenda-event {
+      display: flex;
+      gap: 10px;
+      padding: 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+      cursor: default;
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.04);
+      }
+
+      &:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+      }
+
+      &.selected {
+        background: @accent-primary;
+        // Match thread-list .inverseContent() for legibility on dark backgrounds
+        -webkit-font-smoothing: antialiased;
+
+        .agenda-event-time,
+        .agenda-event-duration,
+        .agenda-event-title {
+          color: @text-color-inverse;
+        }
+
+        .agenda-event-color-bar {
+          --event-band-color: @text-color-inverse;
+        }
+      }
+
+      &.cancelled {
+        opacity: 0.6;
+      }
+
+      &.awaiting-response .agenda-event-color-bar {
+        background: transparent;
+        border: 1px dashed var(--event-band-color);
+      }
+
+      &.pending .agenda-event-color-bar {
+        .band-stripes(~'var(--event-band-color)');
+      }
+    }
+
+    .agenda-event-color-bar {
+      width: 4px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      border-radius: 2px;
+      background-color: var(--event-band-color);
+    }
+
+    .agenda-event-details {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .agenda-event-title,
+    .agenda-event-time {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .agenda-event-title {
+      font-size: 13px;
+      line-height: 17px;
+      font-weight: @font-weight-medium;
+      color: @text-color;
+    }
+
+    .agenda-event-time {
+      font-size: 12px;
+      line-height: 16px;
+      color: @text-color-subtle;
+    }
+
+    .agenda-event-duration {
+      color: @text-color-very-subtle;
+    }
+
+    .agenda-no-events {
+      padding: 16px 0;
+      font-size: 12px;
+      line-height: 16px;
+      color: @text-color-very-subtle;
+    }
+  }
+}
+
+// Same specificity as `.calendar-source-list`, so a theme's own colour still wins.
+:where(.nav-rail-content) .calendar-source-list {
+  background-color: @source-list-inset-bg;
+}
+
+// Too short for two lines: the one line sits in the middle, overhanging both edges evenly in a
+// 15-minute box, which auto margins won't do. 7px is half the 14px line.
+// Outside its block, since LESS 3 drops the parent selector of a nested @container.
+@container (height < 30px) {
+  .mailspring-calendar .calendar-event.vertical .default-header {
+    margin-top: ~'calc(50cqh - 7px)';
+  }
+}
+
+// A title takes every 14px line its box has above the time: 2px margin, then the time's 14px.
+.title-lines(@n) when (@n <= 8) {
+  @height: (16px + 14px * @n);
+  @container (height >= @height) {
+    .mailspring-calendar .calendar-event.vertical .default-header {
+      -webkit-line-clamp: @n;
+    }
+  }
+  .title-lines(@n + 1);
+}
+.title-lines(2);

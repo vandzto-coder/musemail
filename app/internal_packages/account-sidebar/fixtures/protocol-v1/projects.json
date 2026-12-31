@@ -1,0 +1,35 @@
+{
+  "projects": [
+    {
+      "customer_id": "cust_alpha",
+      "key_dates": {
+        "actual_ship": null,
+        "customer_promised": "2026-12-31",
+        "pmc": "2026-12-27"
+      },
+      "next_step": "确认实际发货日期",
+      "po": "PO1001",
+      "project_id": "proj_alpha_7inch",
+      "status": "已入库，待出货",
+      "title": "7 inch 800x480"
+    },
+    {
+      "customer_id": "cust_alpha",
+      "key_dates": {},
+      "next_step": null,
+      "po": null,
+      "project_id": "proj_alpha_sample",
+      "status": "等客户确认现样品或改版",
+      "title": "10.1 inch 样品"
+    },
+    {
+      "customer_id": "cust_beta",
+      "key_dates": {},
+      "next_step": null,
+      "po": null,
+      "project_id": "proj_beta_75",
+      "status": "已收到需求，待更新报价",
+      "title": "7.5 inch 定制样品"
+    }
+  ]
+}

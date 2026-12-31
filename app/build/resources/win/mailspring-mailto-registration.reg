@@ -1,0 +1,60 @@
+Windows Registry Editor Version 5.00
+
+[{{HKEY_ROOT}}\SOFTWARE\Classes\MuseWorkbench.Url.mailto]
+"FriendlyTypeName"="Muse Workbench Url"
+
+[{{HKEY_ROOT}}\SOFTWARE\Classes\MuseWorkbench.Url.mailto\shell]
+
+[{{HKEY_ROOT}}\SOFTWARE\Classes\MuseWorkbench.Url.mailto\shell\open]
+
+[{{HKEY_ROOT}}\SOFTWARE\Classes\MuseWorkbench.Url.mailto\shell\open\command]
+@="\"{{PATH_TO_ROOT_FOLDER}}\\Update.exe\" --processStart MuseWorkbench.exe --process-start-args %1"
+
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench]
+@="Muse Workbench"
+"LocalizedString"="@{{PATH_TO_ROOT_FOLDER}}\\Update.exe,-123"
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\DefaultIcon]
+@="{{PATH_TO_APP_FOLDER}}\\MuseWorkbench.exe,1"
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\Capabilities]
+"ApplicationName"="Muse Workbench"
+"ApplicationDescription"="Muse Workbench email client."
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\Capabilities\StartMenu]
+"Mail"="Muse Workbench"
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\Capabilities\URLAssociations]
+"mailto"="MuseWorkbench.Url.mailto"
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\Protocols]
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\Protocols\mailto]
+@="URL:MailTo Protocol"
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\Protocols\mailto\DefaultIcon]
+@="{{PATH_TO_APP_FOLDER}}\\MuseWorkbench.exe,1"
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\Protocols\mailto\shell]
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\Protocols\mailto\shell\open]
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\Protocols\mailto\shell\open\command]
+@="\"{{PATH_TO_ROOT_FOLDER}}\\Update.exe\" --processStart MuseWorkbench.exe --process-start-args %1"
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\shell]
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\shell\open]
+
+[{{HKEY_ROOT}}\SOFTWARE\Clients\Mail\Muse Workbench\shell\open\command]
+@="\"{{PATH_TO_ROOT_FOLDER}}\\Update.exe\" --processStart MuseWorkbench.exe"
+
+[{{HKEY_ROOT}}\SOFTWARE\RegisteredApplications]
+"Muse Workbench"="Software\\Clients\\Mail\\Muse Workbench\\Capabilities"
+
+
+[HKEY_CURRENT_USER\SOFTWARE\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache]
+"{{PATH_TO_ROOT_FOLDER}}\\Update.exe"="Muse Workbench"
+"{{PATH_TO_ROOT_FOLDER}}\\Update.exe.FriendlyAppName"="Muse Workbench"
+"{{PATH_TO_ROOT_FOLDER}}\\Update.exe.ApplicationCompany"="CDTECH electronics"

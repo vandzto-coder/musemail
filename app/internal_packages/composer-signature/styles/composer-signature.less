@@ -1,0 +1,201 @@
+@import 'ui-variables';
+
+@blurred-primary-color: mix(@background-primary, #ffbb00, 96%);
+// Not @white, which Dark remaps to near-black.
+@signature-paper: #ffffff;
+
+// A signature's page in Preferences. The tiles' spacing and ring match Appearance's layout
+// pictures. Tiles and preview are white, like the message the signature goes into.
+.signature-styles {
+  display: flex;
+  gap: 14px;
+  padding: 9px 10px;
+}
+
+.signature-style {
+  flex: 1;
+  min-width: 0;
+}
+
+.signature-style-frame {
+  display: block;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+}
+
+.signature-style.active .signature-style-frame {
+  border-color: @component-active-color;
+}
+
+// Centred even when the drawing is wider, so its middle shows.
+.signature-style-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  overflow: hidden;
+  border: 1px solid fadeout(@black, 88%);
+  border-radius: 5px;
+  background: @signature-paper;
+  font-size: 11px;
+  color: fadeout(@black, 35%);
+}
+
+.signature-style-drawing {
+  flex-shrink: 0;
+  transform: scale(0.35);
+  pointer-events: none;
+}
+
+.signature-preview {
+  margin: 0 10px 10px;
+  padding: 12px 10px;
+  border-radius: 5px;
+  background: @signature-paper;
+  color: @black;
+}
+
+.signature-preview-tag {
+  float: right;
+}
+
+.signature-picture {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.signature-picture-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  object-fit: contain;
+}
+
+// "Choose Picture" reads as a placeholder. Outranks the select's own `color: inherit`.
+.signature-picture select.signature-picture-none {
+  color: @text-color-very-subtle;
+}
+
+textarea.signature-raw-html {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  field-sizing: content;
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  font: 12px/1.5 @font-family-monospace;
+  color: @text-color;
+  resize: none;
+  outline: none;
+
+  // The box is its frame, so no focus border of its own.
+  &:focus {
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+// An address another signature uses, with the question hanging under it.
+.signature-address-asking {
+  position: relative;
+  display: inline-flex;
+}
+
+.signature-callout {
+  left: -10px;
+
+  // Points up at the address.
+  &::before {
+    left: 20px;
+  }
+}
+
+// Styles for account-contact-field signature selector
+.message-item-white-wrap.composer-outer-wrap {
+  .composer-participant-field {
+    .dropdown-component {
+      display: inline-block;
+      float: right;
+
+      .signature-button-dropdown {
+        .only-item {
+          background: @blurred-primary-color;
+          box-shadow: none;
+          padding-right: 0;
+        }
+
+        svg {
+          color: @btn-icon-color;
+          vertical-align: middle;
+        }
+        img.content-mask {
+          background-color: @btn-icon-color;
+          // Replaces ButtonDropdown's inline 12px. The image is zoomed to half, so this is 4px.
+          margin: 0 0 0 8px !important;
+        }
+
+        .button-dropdown {
+          &.open {
+            svg {
+              color: @component-active-color;
+            }
+            img.content-mask {
+              background-color: @component-active-color;
+            }
+          }
+          .secondary-items {
+            right: 0;
+            left: auto;
+            .menu {
+              .header-container {
+                display: inline-block;
+                padding: 0;
+              }
+              .footer-container {
+                display: inline-block;
+                border-top: 1px solid @border-color-divider;
+              }
+              .item {
+                padding: 5px 20px 5px 20px;
+              }
+              .item.checked {
+                background-image: url(images/menu/osx-checkmark@2x.svg);
+                background-position: left;
+                background-position-x: 5%;
+                background-size: 10px;
+                background-repeat: no-repeat;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  &.focused {
+    .composer-participant-field {
+      .dropdown-component {
+        .only-item {
+          background: @background-primary;
+        }
+      }
+    }
+  }
+}
+.composer-full-window {
+  .message-item-white-wrap.composer-outer-wrap
+    .composer-participant-field
+    .dropdown-component
+    .signature-button-dropdown
+    .only-item {
+    background: @background-primary;
+  }
+}

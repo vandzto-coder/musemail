@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "revision": 1,
+  "mailbox_key": "demo",
+  "updated_at": "2026-12-28T09:30:00Z",
+  "fingerprint_algo": "headers-v1",
+  "counts": {
+    "customers": 2,
+    "projects": 3,
+    "directories": 11,
+    "mails": 6
+  },
+  "files": {
+    "directories.json": {
+      "bytes": 4066,
+      "sha256": "ac12d45ac3ae022d6f267395cc222a2677312a8c51ebc5e5ac90ba867bef274f"
+    },
+    "customers.json": {
+      "bytes": 602,
+      "sha256": "c721aa35f3622e43fa8df6c8d767751d7e19dd4306f459bc841fda8882b24648"
+    },
+    "projects.json": {
+      "bytes": 866,
+      "sha256": "898c0c8f82bbbb32c6081d189d1440478de1bbdf4bbef4f5006c6cdaecf79932"
+    },
+    "mail_links.json": {
+      "bytes": 5545,
+      "sha256": "b33eda776f7a933d1eb0ddb2ad2ed4fe2b2bd6e3a98778dcdc80ae377844f9f4"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+diff --git a/MailSync/TaskProcessor.cpp b/MailSync/TaskProcessor.cpp
+index 9b52f61..07ab6fc 100644
+--- a/MailSync/TaskProcessor.cpp
++++ b/MailSync/TaskProcessor.cpp
+@@ -1129 +1129,5 @@ void TaskProcessor::performLocalChangeOnMessages(Task * task, LocalChangeFn modi
+-    bool recomputeThreadAttributes = data.count("threadIds");
++    // A message-scoped task (used by Muse virtual mail folders) must also refresh the
++    // containing Thread's counted flags. Otherwise setting one Message read can leave the
++    // thread unread summary stale or, worse, make it appear read while another Message is
++    // still unread. Keep the task scope message-only; only the derived aggregate is rebuilt.
++    bool recomputeThreadAttributes = data.count("threadIds") || data.count("messageIds");
+@@ -1155,2 +1159,10 @@ void TaskProcessor::performLocalChangeOnMessages(Task * task, LocalChangeFn modi
+-        for (auto & member : data["threadIds"]) {
+-            threadIds.push_back(member.get<string>());
++        set<string> seenThreadIds{};
++        if (data.count("threadIds")) {
++            for (auto & member : data["threadIds"]) {
++                const string threadId = member.get<string>();
++                if (seenThreadIds.insert(threadId).second) threadIds.push_back(threadId);
++            }
++        } else {
++            for (auto & msg : models.messages) {
++                if (seenThreadIds.insert(msg->threadId()).second) threadIds.push_back(msg->threadId());
++            }
+@@ -1166 +1178,5 @@ void TaskProcessor::performLocalChangeOnMessages(Task * task, LocalChangeFn modi
+-            for (auto msg : models.messages) {
++            // The targeted list may contain only one Message from a multi-message thread.
++            // Re-read all messages for those threads solely to rebuild derived counts; do not
++            // run the task mutation on this expanded set.
++            auto threadMessages = store->findLargeSet<Message>("threadId", threadIds);
++            for (auto msg : threadMessages) {
+diff --git a/MailSync/main.cpp b/MailSync/main.cpp
+index ca9defd..18edab1 100644
+--- a/MailSync/main.cpp
++++ b/MailSync/main.cpp
+@@ -1351 +1351,7 @@ string exectuablePath = argv[0];
+-    if (exectuablePath.find(headerMessageId) == string::npos) {
++    // Muse Workbench is an authorized GPL fork of Mailspring. Keep the upstream path guard for
++    // other products while allowing this fork's development and install directory names.
++    const bool isMuseWorkbenchPath =
++        exectuablePath.find("museworkbench") != string::npos ||
++        exectuablePath.find("muse-workbench") != string::npos ||
++        exectuablePath.find("muse workbench") != string::npos;
++    if (exectuablePath.find(headerMessageId) == string::npos && !isMuseWorkbenchPath) {
+diff --git a/test/harness/mailsync.py b/test/harness/mailsync.py
+index 2640b63..415c0fe 100644
+--- a/test/harness/mailsync.py
++++ b/test/harness/mailsync.py
+@@ -33,0 +34 @@ import re
++import shutil
+@@ -197 +198,3 @@ class MailsyncProcess:
+-        self.binary = self._launchable_binary(Path(binary).resolve() if binary else find_binary())
++        runtime_binary = Path(binary).resolve() if binary else find_binary()
++        self.runtime_dir = runtime_binary.parent
++        self.binary = self._launchable_binary(runtime_binary)
+@@ -217,2 +220,3 @@ class MailsyncProcess:
+-        # the executable-path check). A symlink inside the work dir satisfies it regardless
+-        # of where the real binary lives.
++        # the executable-path check). Unix can use a symlink. Windows test runners often lack
++        # symlink privilege, so copy the executable and its ICU zone files under a compliant
++        # name; _env adds the original runtime folder so its DLL sidecars remain available.
+@@ -220,0 +225,10 @@ class MailsyncProcess:
++        if os.name == "nt":
++            link = link_dir / "mailspring-mailsync.exe"
++            if link.exists():
++                link.unlink()
++            shutil.copy2(binary, link)
++            zone_files = binary.parent / "icu-tzdata"
++            if zone_files.is_dir():
++                shutil.copytree(zone_files, link_dir / "icu-tzdata", dirs_exist_ok=True)
++            return link
++
+@@ -235,0 +250,2 @@ class MailsyncProcess:
++        if os.name == "nt":
++            env["PATH"] = str(self.runtime_dir) + os.pathsep + env.get("PATH", "")
+diff --git a/test/scenarios/client-message-unread-keeps-thread-aggregate.yaml b/test/scenarios/client-message-unread-keeps-thread-aggregate.yaml
+new file mode 100644
+--- /dev/null
++++ b/test/scenarios/client-message-unread-keeps-thread-aggregate.yaml
+@@ -0,0 +1,30 @@
++name: client-message-unread-keeps-thread-aggregate
++description: >
++  A message-scoped ChangeUnreadTask updates only its selected Message while rebuilding the
++  derived Thread unread state from every message in that conversation. This is the task shape
++  used by a Muse virtual directory's exact single-message action.
++source: "Muse Workbench exact-message unread action; TaskProcessor::performLocalChangeOnMessages"
++servers:
++  - {fake: dovecot}
++  - {fake: plain}
++mailboxes:
++  INBOX:
++    messages: {count: 1, thread: 2}
++    flags: []
++steps:
++  - wait: quiescent
++  - assert:
++      counts: {INBOX: 3}
++      invariants: {}
++  - client.task: {__cls: ChangeUnreadTask, messages: {mailbox: INBOX, uids: [2]}, unread: false}
++    as: mark-one-message-read
++  - wait: {task: mark-one-message-read, timeout: 60}
++  - wait: quiescent
++  - assert:
++      db_matches_server: {flags: true}
++      invariants: {}
++expect:
++  db_matches_server: {flags: true}
++  counts: {INBOX: 3}
++  stable: {passes: 1}
++  running: true

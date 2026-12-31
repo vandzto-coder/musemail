@@ -1,0 +1,11 @@
+@import 'ui-variables';
+
+.mode-toggle {
+  z-index: 1000;
+  position: relative;
+  margin-left: 8px;
+  // Stays mounted while hidden: its tutorial tip needs a node to attach to.
+  &[hidden] {
+    display: none;
+  }
+}

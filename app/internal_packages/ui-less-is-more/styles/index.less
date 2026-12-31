@@ -1,0 +1,873 @@
+//====================================================
+//  Less Is More Index
+//====================================================
+//  Theme Variables
+//  Window Controls
+//  Sheet Toolbars
+//  Sidebar & Account Switcher
+//  Sidebar Count Badges
+//  Scrollbars & Resize Handles
+//  Thread List
+//  Message List
+//  Message List Sidebar
+//  Swiping
+//  Preferences
+//  Form Inputs & Search Bar
+//  Menu Dropdowns
+//  Notifications
+//  Drafts
+//  Composer
+
+//====================================================
+//  Theme Variables
+//====================================================
+
+@less-background: #ffffff; //white
+@less-text: #566c75; //gray
+@less-highlight: #fafafa; //lightest-gray
+@less-divider: #dddddd; //lighter-gray
+@less-top-inset: calc(3em + 24px); // where the columns start, under the floating toolbar
+@less-side-inset: 2em; // the thread list's sides
+@less-toolbar-gap: 8px; // core's @toolbar-gap
+@minimize: #fbd852; //yellow
+@maximize: #8dd07d; //green
+@close: #ff5f56; //red
+@swipe-archive: @maximize; //green
+@swipe-snooze: @minimize; //yellow
+@swipe-trash: @close; //red
+@invalid: @close; //red
+@sidebar-text: lighten(@less-text, 20%); //light-gray
+
+//====================================================
+//  Window Controls
+//====================================================
+
+// Padding and Color for Account Sidebar, Message List, Message Sidebar,
+// Preference Sidebar and Draft List.
+.column-RootSidebar,
+.column-ContactsSidebar,
+.column-MessageListSidebar,
+.preferences-sidebar,
+.column-DraftList {
+  padding: @less-top-inset 0 2em 2em;
+  background: @less-background;
+}
+
+// Its first row is centred on the first rail item, as the account sidebar's heading is.
+.preferences-sidebar {
+  padding-top: calc(@less-top-inset + 2.5px);
+}
+
+// Message List padding. The subject is level with the first thread's sender.
+.column-MessageList {
+  padding: calc(@less-top-inset - 4px) 2em 0;
+}
+
+// Window Control Button transforms
+.toolbar-window-controls button {
+  background-color: @sidebar-text;
+  background-image: none !important;
+  width: 12px;
+  height: 12px;
+  float: none;
+  opacity: 0.5;
+  transform: scaleY(0.5);
+  border-radius: 0;
+  transition-duration: 150ms;
+  transition-property: border-radius, opacity, transform;
+}
+
+// Window Control Button transforms on hover
+.toolbar-window-controls:hover button {
+  opacity: 1;
+  border-radius: 50%;
+  transform: scaleY(1);
+}
+
+// Window Control close Button color
+.toolbar-window-controls .close {
+  background-color: @close;
+}
+
+// Window Control minimize Button color
+.toolbar-window-controls .minimize {
+  background-color: @minimize;
+}
+
+// Window Control maximize Button color
+.toolbar-window-controls .maximize {
+  background-color: @maximize;
+}
+
+// Remove underline and dropshadow on toolbar buttons. The new-item buttons and the calendar's
+// Today and view picker keep theirs, as text buttons that would otherwise read as labels.
+.sheet-toolbar .btn-toolbar:where(:not(.item-compose, .toolbar-CalendarContent *)) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+// Their groups have no capsule or dividers either, in focused and blurred windows.
+.sheet-toolbar .button-group,
+body.is-blurred .sheet-toolbar-container .button-group {
+  box-shadow: none;
+
+  .btn.btn-toolbar:not(:first-child) {
+    border-left: none;
+  }
+}
+// Toolbar text and icons in the titles' colour. A pressed ghost button keeps its accent.
+.sheet-toolbar {
+  .btn-toolbar {
+    color: @less-text;
+  }
+  .btn-toolbar img.content-mask,
+  .btn-bare img.content-mask,
+  .btn-ghost:not([aria-pressed='true']) img.content-mask {
+    background-color: @less-text;
+  }
+  .item-compose svg {
+    color: @less-text;
+  }
+}
+
+//====================================================
+//  Sheet Toolbars
+//====================================================
+
+// Create white background mask on message list sidebar toolbar
+.toolbar-MessageListSidebar,
+.sheet-container .sheet-toolbar .sheet-toolbar-container {
+  background-color: @less-background;
+}
+
+// The sidebar sits beside the message on space rather than a divider
+.toolbar-MessageListSidebar {
+  height: 40px;
+}
+
+// Line the search field up with the rows below it. Toolbar items carry their own gap on the left.
+// In the list layout this column ends at the window's edge, where core's gap outranks the right one.
+.toolbar-ThreadList > .item-container {
+  padding-left: calc(@less-side-inset - @less-toolbar-gap);
+  padding-right: @less-side-inset;
+}
+
+// Make top toolbar mask our searchbar with white background
+.sheet-toolbar-container [data-column='0'] .item-container {
+  background-color: @less-background;
+}
+
+// Correctly position and remove border on the top toolbar
+.sheet-toolbar {
+  border: none;
+  height: 0;
+  min-height: 0;
+}
+
+// A pushed sheet's toolbar (an open thread in list mode, Preferences) floats over the root
+// sheet's, so it needs its own row to hide the mailbox toolbar and to centre its back button in.
+.sheet-toolbar > .sheet-toolbar-container > [role='toolbar'] {
+  height: 40px;
+  background-color: @less-background;
+}
+
+//====================================================
+//  Nav Rail & Calendar
+//====================================================
+
+// The toolbar floats over the columns here, so the rail and the calendar's columns take the same
+// top inset as the mail columns, and the sheets sit flush on white rather than in the inset card.
+.sheet-container .sheet-toolbar ~ .nav-rail-frame {
+  background: @less-background;
+}
+.nav-rail-content {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+}
+.nav-rail {
+  padding-top: @less-top-inset;
+
+  .nav-rail-item img.content-mask {
+    background-color: @sidebar-text;
+  }
+  .nav-rail-item:hover {
+    background: @less-highlight;
+  }
+  .nav-rail-item.active img.content-mask {
+    background-color: @less-text;
+  }
+}
+
+.column-CalendarSidebar,
+.column-CalendarContent,
+.column-ContactsList,
+.column-ContactsDetail {
+  padding-top: @less-top-inset;
+  background: @less-background;
+}
+// The toolbar is 0px tall here, so these centred toolbars get a 46px row, level with Compose.
+// Matches the specificity of the core macOS rule that sizes them to the toolbar.
+.sheet-toolbar .sheet-toolbar-container {
+  > .toolbar-CalendarContent,
+  > .toolbar-ContactsSidebar,
+  > .toolbar-ContactsList,
+  > .toolbar-ContactsDetail {
+    height: 46px;
+  }
+}
+// Activity and Views have no toolbar, so their header controls sit on the toolbar row, centred
+// with Compose, and the title's baseline lines up with the bottom of the first nav rail icon.
+.activity-dashboard .header {
+  margin-top: 10px;
+  align-items: flex-start;
+  h2 {
+    margin-top: 58.5px;
+  }
+}
+.views-home .views-home-content {
+  padding-top: 9px;
+  .views-home-header {
+    align-items: flex-start;
+    h1 {
+      margin-top: 59.5px;
+    }
+  }
+}
+// Their actions take the new-item buttons' pill rather than the theme's filled emphasis.
+.activity-dashboard,
+.views-home {
+  .btn.btn-emphasis {
+    background: fade(@less-background, 85%);
+    color: @less-text;
+    border: none;
+    border-radius: 999px;
+    box-shadow: 0 0 0 1px fade(@less-text, 15%), 0 1px 4px fade(@less-text, 6%);
+    // Core's gradient layer, which the theme's opaque fill otherwise hides.
+    &::before {
+      display: none;
+    }
+    &:hover {
+      background: @less-background;
+    }
+    &:active {
+      background: mix(@less-text, @less-background, 10%);
+    }
+  }
+}
+// The calendar's text in the theme's two greys. Today keeps its accent, which core sets on
+// more specific selectors.
+.mailspring-calendar {
+  .weekday-header {
+    color: @less-text;
+  }
+  .agenda-panel {
+    .agenda-event-title {
+      color: @less-text;
+    }
+    .agenda-event-time,
+    .agenda-event-duration,
+    .agenda-day-header {
+      color: @sidebar-text;
+    }
+    .agenda-new-event .btn-ghost svg {
+      color: @less-text;
+    }
+  }
+  .month-view {
+    .month-view-day-number {
+      color: @less-text;
+    }
+    .month-view-day-cell.is-other-month .month-view-day-number {
+      color: @sidebar-text;
+    }
+  }
+}
+.event-panel {
+  color: @less-text;
+
+  // Sections part on space alone.
+  .event-panel-title,
+  .event-panel-section,
+  .event-panel-collapse .event-panel-section:last-child {
+    border-bottom: none;
+  }
+
+  input,
+  textarea,
+  .btn-bare {
+    color: inherit;
+  }
+  img.content-mask {
+    background-color: @less-text;
+  }
+  .event-panel-subtle,
+  .event-panel-icon,
+  .event-panel-more,
+  .event-panel-invitee-add .placeholder,
+  ::placeholder {
+    color: @sidebar-text;
+  }
+}
+// As the mini month's title, and on its baseline.
+.mailspring-calendar .calendar-title {
+  padding-top: 2.5px;
+  color: @less-text;
+}
+mailspring-workspace {
+  // Core's 165px plus the 18px more the calendar sidebar's mini month is inset here.
+  --account-sidebar-min-width: 183px;
+  // Fits the date picker's 200px mini month beside the panels' 2.5rem left padding and 8px right.
+  --event-panel-min-width: 243px;
+}
+// The agenda and event panels sit beside the grid on space rather than a divider.
+.calendar-right-panel {
+  .agenda-panel,
+  .event-panel {
+    border-left: none;
+    // rem, as the event panel's smaller text would make em narrower than the agenda's.
+    padding-left: 2.5rem;
+  }
+}
+// In Day and Week, the time legend has no lines of its own: the all-day row's lines stop at the
+// days, and the title sits over the first day rather than the times.
+.mailspring-calendar .week-view {
+  .calendar-title {
+    // The calendar's 75px time legend plus the day headers' own 10px.
+    padding-left: 85px;
+  }
+  .date-label-legend {
+    border-bottom: none;
+  }
+  .all-day-legend {
+    border-top: none;
+  }
+  .week-header {
+    border-bottom-color: var(--grid-line);
+  }
+  .all-day-events {
+    border-top-color: var(--grid-line);
+  }
+  .event-grid-wrap {
+    box-shadow: none;
+  }
+  // The legend paints over the line the off-screen day before the first one ends with.
+  .all-day-legend,
+  .event-grid-legend-wrap {
+    box-shadow: 1px 0 0 @less-background;
+  }
+}
+// The calendar list matches the account sidebar's headings, rows and inset.
+.calendar-source-list {
+  border-right: none;
+  background-color: @less-background;
+  color: @sidebar-text;
+
+  // The month title sits level with the first rail item, as the account sidebar's heading does.
+  .mini-month-view-wrap {
+    padding-top: 7px;
+    padding-left: 2em;
+  }
+  // As the account sidebar's selected item.
+  .mini-month-view .month-title {
+    color: @less-text;
+  }
+
+  .calendar-source-list-wrap {
+    // The account sidebar column's 2em plus its headings' own 10px.
+    padding-left: calc(2em + 10px);
+  }
+  .toggle-wrap {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+}
+
+//====================================================
+//  Sidebar & Account Switcher
+//====================================================
+
+// Change default account sidebar color from default gray to white
+.column-RootSidebar,
+.account-sidebar,
+.contacts-perspective-list {
+  background-color: @less-background;
+}
+
+// Account sidebar label controls
+.account-sidebar .item,
+.contacts-perspective-list .item,
+.preferences-sidebar .item {
+  color: @sidebar-text;
+  font-size: 14px;
+  font-weight: 400;
+  padding-left: 20px;
+  margin-bottom: 6px;
+}
+
+// Account sidebar headings overrides
+.account-sidebar .heading,
+.calendar-source-list .heading,
+.contacts-perspective-list .heading,
+.preferences-sidebar .heading {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: @sidebar-text;
+  margin-bottom: 12px;
+}
+
+// Keep account sidebar icons from flashing on click
+.account-sidebar .item img.content-mask,
+.account-sidebar .add-item-button img {
+  background-color: transparent;
+  -webkit-mask-image: none;
+}
+
+// Account sidebar selected label overrides
+.account-sidebar,
+.contacts-perspective-list,
+.preferences-sidebar {
+  // Fix padding jump
+  .item .name {
+    padding-left: 0;
+    margin-left: -10px;
+  }
+  // Change label color and font weight
+  .item.selected {
+    background: transparent;
+    color: @less-text;
+    font-weight: var(--font-weight-semi-bold);
+  }
+}
+
+// Account sidebar label triangle bullet overrides
+.disclosure-triangle {
+  padding-top: 7px;
+  & div {
+    border-left-color: @sidebar-text;
+    border-top-width: 3px;
+    border-bottom-width: 3px;
+    border-left-width: 5px;
+    transform-origin: 2px;
+  }
+}
+
+// Remove default nylas icon images
+.outline-view .item .icon img,
+.preferences-sidebar .item .icon {
+  display: none;
+}
+
+// Account sidebar add folder icon color overrides
+.outline-view .heading .add-item-button img {
+  background: @sidebar-text;
+}
+
+//====================================================
+//  Sidebar Count Badges
+//====================================================
+
+// Sidebar unread email count color overrides
+.outline-view .item .item-count-box.alt-count {
+  background: @less-text;
+  color: @less-background;
+}
+
+//====================================================
+//  Scrollbars & Resize Handles
+//====================================================
+
+.flexbox-handle-horizontal div {
+  border-right: none;
+  box-shadow: none;
+}
+
+// Position scrollbar on message list on divider
+#message-list .scrollbar-track {
+  margin-right: -2em;
+}
+
+//====================================================
+//  Thread List
+//====================================================
+
+// Thread list overrides
+.column-ThreadList,
+.list-container .list-item,
+.list-container .list-item:hover:where(:not(.focused)) {
+  cursor: pointer !important;
+  box-sizing: border-box;
+  border: 0 !important;
+  background-color: @less-background;
+  color: @less-text;
+}
+
+// Thread list padding overrides
+.column-ThreadList {
+  padding: @less-top-inset @less-side-inset 1em;
+}
+
+// Selected thread list items overrides
+body.is-blurred .list-container .list-item.focused,
+body.is-blurred .list-container .list-item.selected,
+body.is-blurred .thread-list.handler-split .list-item.selected {
+  background-color: @less-highlight;
+  color: darken(@less-text, 50%);
+  font-weight: bold;
+}
+
+// Thread list turns gray on hover, except the open thread, which keeps its accent fill. `:where()`
+// keeps the split view's selected rows, whose core rule ranks just above this one, doing the same.
+.list-container .list-item.selected,
+.list-container .list-item:hover:where(:not(.focused)) {
+  background: @less-highlight;
+  color: @less-text;
+}
+
+// Remove gradient on thread list during quick action hover
+.thread-list .list-item.selected:hover .list-column-HoverActions .inner,
+.thread-list .list-item:hover .list-column-HoverActions .inner {
+  background-image: linear-gradient(
+    to right,
+    fade(@less-highlight, 0%) 0%,
+    @less-highlight 40%,
+    @less-highlight 100%
+  );
+}
+
+// Remove box-shadow on thread list quick action buttons
+.thread-injected-quick-actions .btn {
+  box-shadow: none;
+}
+
+// Remove gradients quick action buttons
+.thread-list .list-item .list-column-HoverActions .action.action-trash {
+  background: url('../static/images/thread-list-quick-actions/ic-quick-button-trash@2x.png') center
+      no-repeat,
+    @less-highlight;
+}
+
+// Remove gradients quick action buttons
+.thread-list .list-item .list-column-HoverActions .action.action-archive {
+  background: url('../static/images/thread-list-quick-actions/ic-quick-button-archive@2x.png')
+      center no-repeat,
+    @less-highlight;
+}
+
+// Remove gradients quick action buttons
+.thread-list .list-item .list-column-HoverActions .action.action-snooze {
+  background: url('../static/images/thread-list-quick-actions/ic-quickaction-snooze@2x.png') center
+      no-repeat,
+    @less-highlight;
+}
+
+// Change default color of star to gray
+.thread-list .thread-icon.thread-icon-star,
+.draft-list .thread-icon.thread-icon-star {
+  filter: grayscale(100%);
+}
+
+//====================================================
+//  Message List
+//====================================================
+
+// Theme message list
+#message-list {
+  background-color: @less-background;
+}
+
+// Theme collapsed message item
+#message-list .message-item-wrap .message-item-white-wrap {
+  box-shadow: none;
+  border-radius: 0;
+}
+
+// Theme message list composer footer
+#message-list .footer-reply-area-wrap {
+  box-shadow: none;
+  border-radius: 0;
+  border-top: none;
+  background: @less-highlight;
+}
+
+// Draft message background color
+#message-list .message-item-wrap .message-item-white-wrap.composer-outer-wrap,
+#message-list
+  .message-item-wrap
+  .message-item-white-wrap.composer-outer-wrap
+  .composer-action-bar-wrap {
+  background-color: @less-highlight;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+#message-list .message-item-wrap .message-item-white-wrap.composer-outer-wrap {
+  border: 1px solid transparent;
+}
+
+#message-list
+  .message-item-wrap
+  .message-item-white-wrap.composer-outer-wrap
+  .RichEditor-toolbar
+  .inner {
+  background-color: @less-highlight;
+}
+
+// Draft message background color on focus
+#message-list .message-item-wrap .message-item-white-wrap.composer-outer-wrap.focused {
+  background-color: @less-background;
+  box-shadow: none;
+  border: 1px solid @less-divider;
+  border-radius: 0;
+}
+#message-list
+  .message-item-wrap
+  .message-item-white-wrap.composer-outer-wrap.focused
+  .RichEditor-toolbar
+  .inner {
+  background: @less-background;
+}
+
+// Draft message background action bar theme on focus
+#message-list
+  .message-item-wrap
+  .message-item-white-wrap.composer-outer-wrap.focused
+  .composer-action-bar-wrap {
+  background-color: @less-background;
+}
+
+//====================================================
+//  Message List Sidebar
+//====================================================
+
+// Re-center message list in sidebar with padding
+.column-MessageListSidebar {
+  padding: @less-top-inset 1em 0;
+  border-left: none;
+}
+
+// Remove border line surrounding on message list sidebar
+.sidebar-section {
+  border: none;
+  border-radius: 0;
+}
+
+// Message list sidebar headings to match account sidebar headings
+.sidebar-section h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: @sidebar-text;
+  border-bottom: none;
+}
+
+// The contact in the theme's two greys, its sections parting on space alone, as the event panel's.
+.contact-panel {
+  color: @less-text;
+
+  .profile-section,
+  .related-threads {
+    border-top: none;
+  }
+  .current-job,
+  .email,
+  .icon-row > svg,
+  .icon-row-detail,
+  .find-cta,
+  .related-thread-icon,
+  .timestamp {
+    color: @sidebar-text;
+  }
+}
+
+//====================================================
+//  Swiping
+//====================================================
+
+// Adjust color of archive swipe to green
+.thread-list .swipe-backing.swipe-all,
+.thread-list .swipe-backing.swipe-archive,
+.draft-list .swipe-backing.swipe-all,
+.draft-list .swipe-backing.swipe-archive {
+  background: @swipe-archive;
+  &.confirmed {
+    background: saturate(@swipe-archive, 10%);
+  }
+}
+
+// Adjust color of snooze swipe to yellow
+.thread-list .swipe-backing.swipe-snooze,
+.draft-list .swipe-backing.swipe-snooze {
+  background: @swipe-snooze;
+  &.confirmed {
+    background: saturate(@swipe-snooze, 10%);
+  }
+}
+
+// Adjust color of trash swipe to red
+.thread-list .swipe-backing.swipe-trash,
+.draft-list .swipe-backing.swipe-trash {
+  background: @swipe-trash;
+  &.confirmed {
+    background: saturate(@swipe-trash, 10%);
+  }
+}
+
+//====================================================
+//  Preferences
+//====================================================
+
+.preferences-wrap .preferences-content {
+  background-color: @less-background;
+}
+
+// The content starts under the floating toolbar, level with the sidebar's first row.
+.preferences-wrap .preferences-content > .scroll-region-content {
+  padding-top: @less-top-inset;
+  padding-bottom: 100px;
+}
+
+//====================================================
+//  Form Inputs & Search Bar
+//====================================================
+
+// Input style overrides
+input[type='text'],
+input[type='email'],
+input[type='date'],
+input[type='datetime'],
+input[type='datetime-local'],
+input[type='month'],
+input[type='number'],
+input[type='password'],
+input[type='range'],
+input[type='search'],
+input[type='tel'],
+input[type='time'],
+input[type='url'] {
+  border-radius: 0;
+  border: none !important;
+}
+
+// Search fields are bare until hovered or focused.
+.thread-search-bar,
+.event-search-bar,
+.contact-search-bar {
+  &:not(:focus-within) {
+    background: transparent;
+    box-shadow: none;
+
+    &:hover {
+      background: @less-highlight;
+    }
+  }
+}
+// Remove box-shadow on search bar
+body.is-blurred .search-bar .menu .header-container input,
+body.is-blurred .sheet-toolbar-container .btn.btn-toolbar,
+.search-bar .menu .header-container input {
+  box-shadow: none;
+}
+
+//====================================================
+//  Notifications
+//====================================================
+
+.notifications-sticky .notifications-sticky-item {
+  background-color: @close;
+  line-height: 50px;
+  border: none;
+}
+
+.sidebar-activity {
+  background: @less-background;
+  color: @less-text;
+  box-shadow: none;
+}
+
+.sidebar-activity .item {
+  border: none;
+}
+
+//====================================================
+//  Composer
+//====================================================
+
+// make top of composer window uniform in color
+.sheet-toolbar-container,
+body.is-blurred .sheet-toolbar-container {
+  background-color: @less-background;
+  background-image: none;
+  box-shadow: none;
+}
+
+
+.composer-full-window {
+  padding-top: 15px;
+}
+// make bottom of composer window uniform in color
+.composer-full-window .composer-inner-wrap .composer-action-bar-wrap {
+  background: @less-background;
+  border-top: none;
+  box-shadow: none;
+  padding-bottom: 0.8em;
+}
+
+.tokenizing-field .token.invalid {
+  border: 1px solid lighten(@close, 25%);
+}
+
+.tokenizing-field .token.selected,
+.tokenizing-field .token.dragging {
+  background: @less-text;
+  box-shadow: none;
+  border: none;
+}
+
+.tokenizing-field .token.invalid.selected,
+.tokenizing-field .token.invalid.dragging {
+  background: lighten(@close, 25%);
+}
+
+.tokenizing-field .tokenizing-field-input input[type='text'],
+.tokenizing-field .tokenizing-field-input input[type='text']:focus {
+  border-bottom: none !important;
+}
+
+.button-dropdown .primary-item,
+.button-dropdown .only-item {
+  box-shadow: none;
+}
+
+.button-dropdown.btn-emphasis .primary-item,
+.button-dropdown.btn-emphasis .secondary-picker,
+.button-dropdown.btn-emphasis .only-item .button-dropdown.btn-emphasis .primary-item:active,
+.button-dropdown.btn-emphasis .secondary-picker:active,
+.button-dropdown.btn-emphasis .only-item:active,
+.button-dropdown.bordered .primary-item,
+.button-dropdown:hover .primary-item,
+.button-dropdown.bordered .only-item,
+.button-dropdown:hover .only-item,
+.button-dropdown .secondary-picker,
+.btn.btn-emphasis {
+  background-color: lighten(@less-text, 30%);
+  background: lighten(@less-text, 30%);
+  box-shadow: none;
+  border: 1px solid lighten(@less-text, 25%);
+}
+
+.button-dropdown .primary-item img.content-mask,
+.button-dropdown .only-item img.content-mask,
+.button-dropdown .secondary-picker img.content-mask {
+  background-color: @less-background;
+}
+
+.thread-list-vertical #message-list  {
+  padding-top: 30px;
+}
+
+// This toolbar has no height or background of its own, so its divider would double the one above.
+.sheet-container .thread-list-vertical .sheet-toolbar {
+  border-bottom: none;
+}

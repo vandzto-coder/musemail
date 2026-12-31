@@ -1,0 +1,114 @@
+/* eslint global-require: 0 */
+import React from 'react';
+import {
+  localized,
+  PreferencesUIStore,
+  WorkspaceStore,
+  ComponentRegistry,
+} from 'mailspring-exports';
+import { NavRailItem } from 'mailspring-component-kit';
+
+import PreferencesRoot from './preferences-root';
+import { PreferencesSidebar } from './preferences-sidebar';
+
+const PreferencesNavRailItem = () => (
+  <NavRailItem
+    label="设置"
+    iconName="settings.png"
+    command="application:open-preferences"
+    isActive={() => WorkspaceStore.rootSheet() === WorkspaceStore.Sheet.Preferences}
+  />
+);
+PreferencesNavRailItem.displayName = 'PreferencesNavRailItem';
+
+export function activate() {
+  PreferencesUIStore.registerPreferencesTab(
+    new PreferencesUIStore.TabItem({
+      tabId: 'General',
+      displayName: localized('General'),
+      componentClassFn: () => require('./tabs/preferences-general').default,
+      order: 1,
+    })
+  );
+  PreferencesUIStore.registerPreferencesTab(
+    new PreferencesUIStore.TabItem({
+      tabId: 'Account',
+      displayName: localized('Account'),
+      componentClassFn: () => require('./tabs/preferences-account').default,
+    })
+  );
+  PreferencesUIStore.registerPreferencesTab(
+    new PreferencesUIStore.TabItem({
+      tabId: 'Appearance',
+      displayName: localized('Appearance'),
+      componentClassFn: () => require('./tabs/preferences-appearance').default,
+      order: 2,
+    })
+  );
+  PreferencesUIStore.registerPreferencesTab(
+    new PreferencesUIStore.TabItem({
+      tabId: 'Notifications',
+      displayName: localized('Notifications'),
+      componentClassFn: () => require('./tabs/preferences-notifications').default,
+      order: 3,
+    })
+  );
+  PreferencesUIStore.registerPreferencesTab(
+    new PreferencesUIStore.TabItem({
+      tabId: 'Mail',
+      displayName: localized('Mail'),
+      componentClassFn: () => require('./tabs/preferences-mail').default,
+      order: 4,
+    })
+  );
+  PreferencesUIStore.registerPreferencesTab(
+    new PreferencesUIStore.TabItem({
+      tabId: 'Shortcuts',
+      displayName: localized('Shortcuts'),
+      componentClassFn: () => require('./tabs/preferences-keymaps').default,
+      order: 8,
+    })
+  );
+  PreferencesUIStore.registerPreferencesTab(
+    new PreferencesUIStore.TabItem({
+      tabId: 'Mail Rules',
+      displayName: localized('Mail Rules'),
+      componentClassFn: () => require('./tabs/preferences-mail-rules').default,
+      order: 7,
+    })
+  );
+  PreferencesUIStore.registerPreferencesTab(
+    new PreferencesUIStore.TabItem({
+      tabId: 'AI',
+      displayName: localized('AI'),
+      componentClassFn: () => require('./tabs/preferences-ai').default,
+      order: 10,
+    })
+  );
+
+  WorkspaceStore.defineSheet(
+    'Preferences',
+    { root: true },
+    {
+      list: ['PreferencesSidebar', 'Preferences'],
+      split: ['PreferencesSidebar', 'Preferences'],
+      splitVertical: ['PreferencesSidebar', 'Preferences'],
+    }
+  );
+
+  ComponentRegistry.register(PreferencesSidebar, {
+    location: WorkspaceStore.Location.PreferencesSidebar,
+  });
+  ComponentRegistry.register(PreferencesRoot, {
+    location: WorkspaceStore.Location.Preferences,
+  });
+  ComponentRegistry.register(PreferencesNavRailItem, { role: 'NavRail:FooterItem' });
+}
+
+export function deactivate() {
+  ComponentRegistry.unregister(PreferencesNavRailItem);
+}
+
+export function serialize() {
+  return this.state;
+}

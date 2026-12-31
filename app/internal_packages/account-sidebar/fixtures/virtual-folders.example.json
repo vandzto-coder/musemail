@@ -1,0 +1,45 @@
+{
+  "virtualRoots": [
+    {
+      "id": "mock-inbox-muse",
+      "accountId": "mock-account",
+      "realFolderId": "mock-inbox",
+      "name": "Muse mock tree",
+      "museMailIds": ["muse-mail-inbox"],
+      "children": [
+        {
+          "id": "mock-cross-folder",
+          "name": "Inbox + Sent + Archive",
+          "museMailIds": ["muse-mail-inbox", "muse-mail-sent", "muse-mail-archive"],
+          "children": [
+            {
+              "id": "mock-arbitrary-depth",
+              "name": "Nested mock node",
+              "museMailIds": ["muse-mail-archive"],
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "mock-shared-message-reference",
+          "name": "Same message, another directory",
+          "museMailIds": ["muse-mail-inbox"],
+          "children": []
+        },
+        {
+          "id": "mock-unmatched",
+          "name": "Unmatched and ambiguous examples",
+          "museMailIds": ["muse-mail-not-matched", "muse-mail-ambiguous"],
+          "children": []
+        }
+      ]
+    }
+  ],
+  "mailMappings": [
+    { "museMailId": "muse-mail-inbox", "localMessageId": "mock-local-inbox-message" },
+    { "museMailId": "muse-mail-sent", "localMessageId": "mock-local-sent-message" },
+    { "museMailId": "muse-mail-archive", "localMessageId": "mock-local-archive-message" },
+    { "museMailId": "muse-mail-ambiguous", "localMessageId": "mock-local-inbox-message" },
+    { "museMailId": "muse-mail-ambiguous", "localMessageId": "mock-local-sent-message" }
+  ]
+}

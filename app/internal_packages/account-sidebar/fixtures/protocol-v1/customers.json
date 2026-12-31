@@ -1,0 +1,28 @@
+{
+  "customers": [
+    {
+      "contacts": [
+        {
+          "email": "alice@alpha.example",
+          "name": "Alice Example",
+          "role": "Purchasing"
+        }
+      ],
+      "customer_id": "cust_alpha",
+      "last_contact_at": "2026-12-28T11:38:00+08:00",
+      "name": "Alpha Displays"
+    },
+    {
+      "contacts": [
+        {
+          "email": "bob@beta.example",
+          "name": "Bob Example",
+          "role": "Sales Manager"
+        }
+      ],
+      "customer_id": "cust_beta",
+      "last_contact_at": "2026-12-25T13:55:00+08:00",
+      "name": "Beta Components"
+    }
+  ]
+}

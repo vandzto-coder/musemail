@@ -1,0 +1,111 @@
+{
+  "mail_links": [
+    {
+      "customer_ids": [],
+      "date_estimated": false,
+      "date_utc": "2026-12-30T01:00:00Z",
+      "dir_ids": [
+        "root_inbox"
+      ],
+      "direction": "in",
+      "from_hash": "259cb2ce580a21a637fae88dd600d9b79e4b3cc279e5ea3fabea63c710d426e5",
+      "mail_key": "mk_E01",
+      "message_id_hash": "395a16f6d9f4077be98f24065701ac3c6832a5295c11c0967f2c4c3146e0d21d",
+      "primary_dir_id": "root_inbox",
+      "project_ids": [],
+      "subject_hash": "be6e7535b81cf1176f91b09fac0945d2b2e487267e579f031ec337d9f24c9ded"
+    },
+    {
+      "customer_ids": [],
+      "date_estimated": false,
+      "date_utc": "2026-12-30T02:00:00Z",
+      "dir_ids": [
+        "root_inbox"
+      ],
+      "direction": "out",
+      "from_hash": "e3e72cdca94e05f031a653b684d9a394c66a604c3abd0dd7055eb3e45904aa05",
+      "mail_key": "mk_E03",
+      "message_id_hash": "0a73417631d70688c6eac0518a30ab68dbffb27100b3693c591977091750261f",
+      "primary_dir_id": "root_inbox",
+      "project_ids": [],
+      "subject_hash": "84dfddcdd186112ab2234f28917073038535e8f0fff82dc579bdbdf29b5f4cfa"
+    },
+    {
+      "customer_ids": [],
+      "date_estimated": false,
+      "date_utc": "2026-12-30T03:00:00Z",
+      "dir_ids": [
+        "root_inbox"
+      ],
+      "direction": "in",
+      "from_hash": "3c043868bc94c1be2d18e6ee30a0284f529cea6f3b45417b99c5943d7a4793e5",
+      "mail_key": "mk_cand",
+      "message_id_hash": "fc49d36923291929905e3e0347a81d89b6e325a5e425a6b02249da06e75ac97d",
+      "primary_dir_id": "root_inbox",
+      "project_ids": [],
+      "subject_hash": "e7d8cb2f467e80d0c1c5ca233b467473f73c36c3db52e45f419dc3c381b8d408"
+    },
+    {
+      "customer_ids": [],
+      "date_estimated": false,
+      "date_utc": "2026-12-30T04:00:00Z",
+      "dir_ids": [
+        "root_inbox"
+      ],
+      "direction": "in",
+      "from_hash": "f8fd19e5abe223d8730747ad4e66c0b4c2e13efda317ddb52139506a0f6ea0af",
+      "mail_key": "mk_amb",
+      "message_id_hash": "75f965a5d33c0023be1c2f7d4ac75a20149f711c0d4b19e4cfc1081f6f60661a",
+      "primary_dir_id": "root_inbox",
+      "project_ids": [],
+      "subject_hash": "d8dce8d0db2b434cd19461ae4d250a976e5de1801f1b74f141eef0ad832cf719"
+    },
+    {
+      "customer_ids": [],
+      "date_estimated": false,
+      "date_utc": "2026-12-30T05:00:00Z",
+      "dir_ids": [
+        "root_inbox"
+      ],
+      "direction": "in",
+      "from_hash": "279008fd33e28f3cb80de9f21529b1d029971b2aa341df13cf4a079e8230230c",
+      "mail_key": "mk_conf",
+      "message_id_hash": "4c3e732fa14d31b76cf978309505e9c3beb58165c9973cca5fd1f1bb32bec3c7",
+      "primary_dir_id": "root_inbox",
+      "project_ids": [],
+      "subject_hash": "5267425097e5b04a7334d55de5525241b44f702538fccc77f3375ba459678b9a"
+    },
+    {
+      "customer_ids": [],
+      "date_estimated": false,
+      "date_utc": "2026-12-30T06:00:00Z",
+      "dir_ids": [
+        "root_inbox"
+      ],
+      "direction": "in",
+      "from_hash": "5e41b826be7007b08ec4819a2579d58c288a5c6c7e7fec01677f10f6883341f9",
+      "mail_key": "mk_unmatched",
+      "message_id_hash": "eac936d03f01e43452734675e39f55f6ce49921200d45b0ff9b69231c80e7fa2",
+      "primary_dir_id": "root_inbox",
+      "project_ids": [],
+      "subject_hash": "fccba79709185542752448b938ccb3cac03ac49b08951b9fe455ed556ce935f6"
+    },
+    {
+      "customer_ids": [],
+      "date_estimated": false,
+      "date_utc": "2026-12-30T01:20:00Z",
+      "dir_ids": [
+        "root_inbox"
+      ],
+      "direction": "in",
+      "from_hash": "259cb2ce580a21a637fae88dd600d9b79e4b3cc279e5ea3fabea63c710d426e5",
+      "mail_key": "mk_E02",
+      "message_id_hash": "d5ffc22d3ea654841082ec331f365108a2532d5164cd24cd0c32fc6b80d9d9bf",
+      "primary_dir_id": "root_inbox",
+      "project_ids": [],
+      "subject_hash": "3e88e5f666cf2a1e502cf7f15915c007a1ca3602356e624490eb20eb882cdf30"
+    }
+  ],
+  "mailbox_key": "synthetic-e2e",
+  "synthetic_only": true
+}

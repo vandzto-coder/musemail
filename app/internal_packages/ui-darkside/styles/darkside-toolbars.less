@@ -1,0 +1,105 @@
+@import 'ui-variables';
+
+.sheet-container .sheet-toolbar {
+  border: none;
+}
+
+.sheet-container .sheet-toolbar .sheet-toolbar-container {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+
+.toolbar-RootSidebar,
+.toolbar-CalendarSidebar,
+.toolbar-MessageList,
+.toolbar-MessageListSidebar,
+.toolbar-Center,
+.toolbar-PreferencesSidebar,
+.toolbar-Preferences,
+.toolbar-ContactsSidebar,
+.toolbar-ContactsList,
+.toolbar-ContactsDetail,
+.toolbar-ActivityContent,
+.toolbar-ViewContent,
+.toolbar-ViewPageContent {
+  height: 100%;
+}
+
+// Every column's edge shows in the toolbar, so its items keep the gap from it too.
+.sheet-toolbar-container > [role='toolbar'] > .item-container {
+  padding-right: @toolbar-gap;
+}
+
+// The page's colour (preferences.less), so the page runs to the top beside the dark sidebar.
+.toolbar-Preferences {
+  background-color: lighten(@background-secondary, 1%);
+}
+
+// Slightly darker toolbar for Single Panel Messages and Popout
+.layout-mode-list .toolbar-MessageList,
+.sheet-toolbar-container.mode-popout {
+  background: transparent;
+  background-color: tint(@sidebar, 90%);
+  border: none;
+}
+
+// jackiehluo -> (themes): Fixes Windows button UI issues in #1649
+body.platform-win32 .sheet-toolbar-container .btn-toolbar:hover {
+  background: none;
+}
+
+// Centering vertially without magic numbers
+.layout-mode-popout .toolbar-window-controls {
+  margin-top: 0;
+}
+
+.sheet-toolbar .item-container .window-title {
+  position: static;
+  // compensate for width of .toolbar-window-controls
+  transform: translateX(-25px);
+}
+
+.sheet-toolbar .btn-toolbar {
+  box-shadow: 0 0 0 1px @border-color;
+}
+
+// With a thread open in list mode, and in Activity and Views (the home and an open View page),
+// the top bar is dark and joins the rail, so the content is the one light card.
+.sheet-container .sheet-toolbar .sheet-toolbar-container:is([data-id='Thread'], [data-id='Activity'], [data-id='Views'], [data-id='ViewPage']) {
+  // Shows in the gap the reading pane card leaves beside the sidebar.
+  background-color: @sidebar;
+
+  .toolbar-MessageList,
+  .toolbar-MessageListSidebar {
+    background-color: @sidebar;
+    border: none;
+  }
+  .item-back .item-back-title {
+    color: @white;
+  }
+  .item-back img.content-mask {
+    background-color: @white;
+  }
+  .button-group,
+  .btn-toolbar {
+    box-shadow: none;
+  }
+  .btn-toolbar {
+    background: fade(@white, 8%);
+    // For icons drawn in currentColor, like the View page's Pin button.
+    color: fade(@white, 70%);
+  }
+  img.content-mask,
+  .btn-bare img.content-mask,
+  .btn-ghost:not([aria-pressed='true']) img.content-mask {
+    background-color: fade(@white, 70%);
+  }
+  .btn-ghost[aria-pressed='true'] img.content-mask {
+    background-color: @accent;
+  }
+}
+
+.btn-ghost[aria-pressed='true'] img.content-mask {
+  background-color: @accent;
+}

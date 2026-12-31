@@ -1,0 +1,401 @@
+import React from 'react';
+
+import {
+  localized,
+  localizedReactFragment,
+  Actions,
+  Account,
+  AccountStore,
+  MailRulesStore,
+  MailRulesTemplates,
+  Utils,
+} from 'mailspring-exports';
+
+import {
+  DraggableRows,
+  LoadingSpinner,
+  ScenarioEditor,
+  valueWarnings,
+  SettingsAddRow,
+  SettingsGroup,
+  SettingsLinkRow,
+  SettingsListPage,
+  SettingsNotice,
+  SettingsRow,
+  Switch,
+  TextField,
+  TextSelect,
+  Tag,
+} from 'mailspring-component-kit';
+
+import { AccountIcon } from '../account-icon';
+import { confirm } from './confirm';
+
+const { ActionTemplatesForAccount, ConditionTemplatesForAccount } = MailRulesTemplates;
+
+type MailRule = ReturnType<typeof MailRulesStore.rules>[number];
+
+const RuleTag = ({ rule }: { rule: MailRule }) =>
+  rule.disabledReason ? (
+    <Tag type="error">{localized('Error')}</Tag>
+  ) : MailRulesStore.isInvalid(rule) ? (
+    <Tag type="warning">{localized('Invalid')}</Tag>
+  ) : rule.disabled ? (
+    <Tag>{localized('Off')}</Tag>
+  ) : null;
+
+const AccountName = ({ account }: { account: Account }) => (
+  <span className="mail-rules-account">
+    <AccountIcon provider={account.provider} size={16} />
+    {account.label}
+  </span>
+);
+
+interface MailRuleEditorProps {
+  rule: MailRule;
+  account: Account;
+  /** Not saved yet, so none of its rows warn until focus first leaves them. */
+  isNew: boolean;
+  onChange: (changes: Partial<MailRule>) => void;
+}
+
+interface MailRuleEditorState {
+  quietConditions: ReadonlySet<number>;
+  quietActions: ReadonlySet<number>;
+}
+
+const allRows = (instances: unknown[], isNew: boolean) =>
+  new Set(isNew ? instances.map((_, idx) => idx) : []);
+
+class MailRuleEditor extends React.Component<MailRuleEditorProps, MailRuleEditorState> {
+  // Built once: each label or folder menu queries its options again when given new templates.
+  _conditionTemplates = ConditionTemplatesForAccount(this.props.account);
+  _actionTemplates = ActionTemplatesForAccount(this.props.account);
+
+  state: MailRuleEditorState = {
+    quietConditions: allRows(this.props.rule.conditions, this.props.isNew),
+    quietActions: allRows(this.props.rule.actions, this.props.isNew),
+  };
+
+  // A rule always has a name, so clearing it puts the old one back.
+  _onNameSaved = (name: string) => {
+    if (!name.trim()) return this.props.rule.name;
+    this.props.onChange({ name });
+  };
+
+  _onToggleEnabled = () => {
+    const { rule, onChange } = this.props;
+    onChange(rule.disabled ? { disabled: false, disabledReason: null } : { disabled: true });
+  };
+
+  render() {
+    const { rule, account, onChange } = this.props;
+    const { quietConditions, quietActions } = this.state;
+    // Shows with the rows' own warnings, so the two read as one problem.
+    const rowsWarn =
+      MailRulesStore.isInvalid(rule) &&
+      [
+        ...valueWarnings(rule.conditions, this._conditionTemplates, quietConditions),
+        ...valueWarnings(rule.actions, this._actionTemplates, quietActions),
+      ].some(Boolean);
+    // The error as the processor recorded it, without its "Error: ".
+    const errorReason = rule.disabledReason && `${rule.disabledReason.replace(/^\w*Error: /, '')} `;
+
+    return (
+      <>
+        <SettingsGroup>
+          <SettingsRow label={localized('Name')}>
+            <TextField
+              aria-label={localized('Name')}
+              value={rule.name}
+              placeholder={localized('Name')}
+              onSave={this._onNameSaved}
+              saveOnUnmount
+            />
+          </SettingsRow>
+          <SettingsRow label={localized('Account')}>
+            <span className="settings-row-value">
+              <AccountName account={account} />
+            </span>
+          </SettingsRow>
+          <SettingsRow
+            label={
+              <>
+                {localized('Enabled')}
+                {!!rule.disabledReason && <RuleTag rule={rule} />}
+              </>
+            }
+            hint={
+              rowsWarn
+                ? {
+                    type: 'warning',
+                    message: (
+                      <>
+                        {errorReason}
+                        {localized('Fix the conditions and actions below to turn it on.')}
+                      </>
+                    ),
+                  }
+                : errorReason && (
+                    <>
+                      {errorReason}
+                      {localized('Fix the actions below, then turn it on.')}
+                    </>
+                  )
+            }
+          >
+            <Switch
+              checked={MailRulesStore.isActive(rule)}
+              disabled={MailRulesStore.isInvalid(rule)}
+              onChange={this._onToggleEnabled}
+              label={localized('Enabled')}
+            />
+          </SettingsRow>
+        </SettingsGroup>
+        <SettingsGroup
+          heading={localized('Conditions')}
+          headingAction={
+            // With one condition, any and all match the same mail.
+            rule.conditions.length > 1 && (
+              <TextSelect
+                value={rule.conditionMode}
+                onChange={(e) =>
+                  onChange({ conditionMode: e.target.value as MailRule['conditionMode'] })
+                }
+              >
+                <option value="all">{localized('Match all conditions')}</option>
+                <option value="any">{localized('Match any condition')}</option>
+              </TextSelect>
+            )
+          }
+        >
+          <ScenarioEditor
+            instances={rule.conditions}
+            templates={this._conditionTemplates}
+            onChange={(conditions) => onChange({ conditions })}
+            addLabel={localized('Add Condition')}
+            removeLabel={localized('Remove Condition')}
+            quietRows={quietConditions}
+            onQuietRowsChange={(rows) => this.setState({ quietConditions: rows })}
+          />
+        </SettingsGroup>
+        <SettingsGroup heading={localized('Actions')}>
+          <ScenarioEditor
+            instances={rule.actions}
+            templates={this._actionTemplates}
+            onChange={(actions) => onChange({ actions })}
+            addLabel={localized('Add Action')}
+            removeLabel={localized('Remove Action')}
+            quietRows={quietActions}
+            onQuietRowsChange={(rows) => this.setState({ quietActions: rows })}
+          />
+        </SettingsGroup>
+      </>
+    );
+  }
+}
+
+interface PreferencesMailRulesState {
+  accounts: Account[];
+  rules: MailRule[];
+  reprocessing: ReturnType<typeof MailRulesStore.reprocessState>;
+  openId: string | null;
+  newRule: MailRule | null;
+}
+
+const openRule = ({ rules, openId, newRule }: PreferencesMailRulesState) =>
+  rules.find((r) => r.id === openId) || newRule;
+
+class PreferencesMailRules extends React.Component<{ itemId?: string }, PreferencesMailRulesState> {
+  static displayName = 'PreferencesMailRules';
+
+  state: PreferencesMailRulesState = {
+    ...this._getStateFromStores(),
+    openId: this.props.itemId ?? null,
+    newRule: null,
+  };
+
+  _unlisten: () => void;
+
+  componentDidMount() {
+    this._unlisten = MailRulesStore.listen(() => this.setState(this._getStateFromStores()));
+  }
+
+  componentWillUnmount() {
+    this._unlisten();
+  }
+
+  _getStateFromStores() {
+    return {
+      accounts: AccountStore.accounts(),
+      rules: MailRulesStore.rules(),
+      reprocessing: MailRulesStore.reprocessState(),
+    };
+  }
+
+  _rulesFor(accountId: string) {
+    return this.state.rules.filter((r) => r.accountId === accountId);
+  }
+
+  _isUnsaved() {
+    return !this.state.rules.some((r) => r.id === this.state.openId);
+  }
+
+  _onBack = () => {
+    this.setState({ openId: null, newRule: null });
+  };
+
+  _onAdd = (account: Account) => {
+    const newRule = { ...MailRulesStore.defaultRule(account.id), name: '' };
+    this.setState({ openId: newRule.id, newRule });
+  };
+
+  // A new rule is Untitled Rule until it's named, so a change made first isn't lost.
+  _onChange = (changes: Partial<MailRule>) => {
+    const rule = openRule(this.state);
+    if (this._isUnsaved()) {
+      const taken = this._rulesFor(rule.accountId).map((r) => r.name);
+      const name = changes.name || Utils.uniqueName(localized('Untitled Rule'), taken);
+      Actions.addMailRule({ ...rule, ...changes, name });
+    } else {
+      Actions.updateMailRule(rule.id, changes);
+    }
+  };
+
+  _onDelete = () => {
+    const rule = openRule(this.state);
+    const confirmed = confirm({
+      message: localized('Delete Rule?'),
+      detail: localized('“%@” will be permanently deleted.', rule.name),
+      action: localized('Delete'),
+    });
+    if (confirmed) {
+      Actions.deleteMailRule(rule.id);
+      this._onBack();
+    }
+  };
+
+  // Only rules that run count, so a Body condition on a rule that's off doesn't stop it.
+  _onProcessInbox = (account: Account) => {
+    const needsMessageBodies = this._rulesFor(account.id).some(
+      (rule) =>
+        MailRulesStore.isActive(rule) &&
+        rule.conditions.some((condition) => condition.templateKey === 'body')
+    );
+    if (needsMessageBodies) {
+      AppEnv.showErrorDialog(
+        localized(
+          "One or more of your mail rules requires the bodies of messages being processed. These rules can't be run on your entire mailbox."
+        )
+      );
+      return;
+    }
+
+    const confirmed = confirm({
+      message: localized("Apply your rules to everything in %@'s Inbox?", account.label),
+      action: localized('Process Inbox'),
+      type: 'warning',
+    });
+    if (confirmed) Actions.startReprocessingMailRules(account.id);
+  };
+
+  _canProcessInbox(account: Account) {
+    return (
+      !!this.state.reprocessing[account.id] ||
+      this._rulesFor(account.id).some((r) => MailRulesStore.isActive(r))
+    );
+  }
+
+  _renderProcessInbox(account: Account) {
+    const processing = this.state.reprocessing[account.id];
+    if (processing) {
+      return (
+        <span className="mail-rules-progress">
+          <LoadingSpinner size={12} />
+          {`${Number(processing.count).toLocaleString()} ${localized('processed')}`}
+          <button
+            className="btn-bare"
+            onClick={() => Actions.stopReprocessingMailRules(account.id)}
+          >
+            {localized('Stop')}
+          </button>
+        </span>
+      );
+    }
+    if (!this._canProcessInbox(account)) return null;
+    return (
+      <button className="btn-bare" onClick={() => this._onProcessInbox(account)}>
+        {localized('Process Entire Inbox')}
+      </button>
+    );
+  }
+
+  render() {
+    const { accounts, newRule } = this.state;
+    const rule = openRule(this.state);
+    const account = rule && accounts.find((a) => a.id === rule.accountId);
+
+    return (
+      <SettingsListPage
+        tabId="Mail Rules"
+        className="container-mail-rules"
+        open={!!account}
+        isNew={!!newRule}
+        page={
+          account && (
+            <MailRuleEditor
+              rule={rule}
+              account={account}
+              isNew={this._isUnsaved()}
+              onChange={this._onChange}
+            />
+          )
+        }
+        backLabel={localized('Mail Rules')}
+        onBack={this._onBack}
+        deleteLabel={localized('Delete Rule...')}
+        onDelete={this._isUnsaved() ? undefined : this._onDelete}
+      >
+        {MailRulesStore.rulesWithErrors().length > 0 && (
+          <SettingsNotice type="warning">
+            <strong>{localized('One or more of your mail rules have been disabled.')}</strong>
+            <div>
+              {localized('Open a rule marked Error to see what went wrong, then turn it back on.')}
+            </div>
+          </SettingsNotice>
+        )}
+        {accounts.some((a) => this._canProcessInbox(a)) ? (
+          <SettingsNotice type="warning">
+            {localizedReactFragment(
+              'Rules run on new mail as it arrives. %@ applies them to existing mail, which can take a long time and slow Mailspring down while it runs.',
+              <strong>{localized('Process Entire Inbox')}</strong>
+            )}
+          </SettingsNotice>
+        ) : (
+          <SettingsNotice>{localized('Rules run on new mail as it arrives.')}</SettingsNotice>
+        )}
+        {accounts.map((a) => (
+          <SettingsGroup
+            key={a.id}
+            heading={<AccountName account={a} />}
+            headingAction={this._renderProcessInbox(a)}
+          >
+            <DraggableRows onReorder={(id, newIndex) => Actions.reorderMailRule(id, newIndex)}>
+              {this._rulesFor(a.id).map((r) => (
+                <SettingsLinkRow
+                  key={r.id}
+                  label={r.name}
+                  tag={<RuleTag rule={r} />}
+                  onClick={() => this.setState({ openId: r.id })}
+                />
+              ))}
+            </DraggableRows>
+            <SettingsAddRow label={localized('Add Rule')} onClick={() => this._onAdd(a)} />
+          </SettingsGroup>
+        ))}
+      </SettingsListPage>
+    );
+  }
+}
+
+export default PreferencesMailRules;

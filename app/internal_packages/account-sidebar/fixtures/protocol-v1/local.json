@@ -1,0 +1,113 @@
+{
+  "account": "demo",
+  "folders": [
+    {
+      "path": "INBOX",
+      "role": "inbox"
+    },
+    {
+      "path": "INBOX.Alpha",
+      "role": null
+    },
+    {
+      "path": "Sent",
+      "role": "sent"
+    },
+    {
+      "path": "Archive",
+      "role": "archive"
+    }
+  ],
+  "messages": [
+    {
+      "account": "demo",
+      "id": "L1",
+      "headerMessageId": "<example001@ALPHA.EXAMPLE>",
+      "sender": "alice@alpha.example",
+      "subject": "po1001 shipment schedule",
+      "date": 1798429080,
+      "folder": "INBOX.Alpha",
+      "thread": "tk_0123456789abcdef"
+    },
+    {
+      "account": "demo",
+      "id": "L2",
+      "headerMessageId": "<example002@cdtech.example>",
+      "sender": "rahm.fan@cdtech.example",
+      "subject": "Re: po1001 shipment schedule",
+      "date": 1798437600,
+      "folder": "Sent",
+      "thread": "tk_0123456789abcdef"
+    },
+    {
+      "account": "demo",
+      "id": "L3",
+      "headerMessageId": "<example003@alpha.example>",
+      "sender": "alice@alpha.example",
+      "subject": "payment detail 12/23",
+      "date": 1798110420,
+      "folder": "Archive",
+      "thread": "tk_2123456789abcdef"
+    },
+    {
+      "account": "demo",
+      "id": "L4",
+      "headerMessageId": "<example004@beta.example>",
+      "sender": "bob@beta.example",
+      "subject": "[EXTERNAL] 7.5 inch sample quotation",
+      "date": 1798106220,
+      "folder": "INBOX",
+      "thread": "tk_3123456789abcdef"
+    },
+    {
+      "account": "demo",
+      "id": "L5",
+      "headerMessageId": "<example005@cdtech.example>",
+      "sender": "rahm.fan@cdtech.example",
+      "subject": "fw: 7.5 inch sample quotation",
+      "date": 1798178100,
+      "folder": "Sent",
+      "thread": "tk_4123456789abcdef"
+    },
+    {
+      "account": "demo",
+      "id": "L6",
+      "headerMessageId": "no-header-message-id",
+      "sender": "internal@cdtech.example",
+      "subject": "入库通知 cdt-0001",
+      "date": 1798437859,
+      "folder": "INBOX",
+      "thread": "tk_5123456789abcdef"
+    },
+    {
+      "account": "demo",
+      "id": "L7",
+      "headerMessageId": "extra@alpha.example",
+      "sender": "alice@alpha.example",
+      "subject": "Other note",
+      "date": 1798429080,
+      "folder": "INBOX.Alpha",
+      "thread": "tk_0123456789abcdef"
+    },
+    {
+      "account": "other",
+      "id": "L8",
+      "headerMessageId": "<example001@ALPHA.EXAMPLE>",
+      "sender": "alice@alpha.example",
+      "subject": "po1001 shipment schedule",
+      "date": 1798429080,
+      "folder": "INBOX.Alpha",
+      "thread": "tk_0123456789abcdef"
+    },
+    {
+      "account": "demo",
+      "id": "L1",
+      "headerMessageId": "<example001@ALPHA.EXAMPLE>",
+      "sender": "alice@alpha.example",
+      "subject": "po1001 shipment schedule",
+      "date": 1798429080,
+      "folder": "Archive",
+      "thread": "tk_0123456789abcdef"
+    }
+  ]
+}

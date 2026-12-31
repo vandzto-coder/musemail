@@ -1,0 +1,65 @@
+@import 'ui-variables';
+@import 'ui-mixins';
+
+@code-bg-color: #fcf4db;
+
+.template-picker {
+  .content-container {
+    height: 190px;
+    width: 260px;
+    overflow-y: scroll;
+  }
+  .footer-container {
+    border-top: 1px solid @border-color-secondary;
+  }
+  .template {
+    .name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .subject {
+      font-size: @font-size-small;
+      opacity: 0.65;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+.btn-templates svg {
+  vertical-align: middle;
+}
+
+.template-status-bar {
+  background-color: @code-bg-color;
+  color: darken(@code-bg-color, 70%);
+  border: 1.5px solid darken(@code-bg-color, 10%);
+  border-radius: @border-radius-small;
+  padding: @padding-small-vertical @padding-small-horizontal @padding-small-vertical
+    @padding-small-horizontal;
+  font-size: @font-size-small;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.RichEditor-root {
+  .template-variable {
+    padding: 0;
+    padding-left: 2px;
+    padding-right: 2px;
+    border: 1px solid transparent;
+    border-bottom: 1px solid darken(@code-bg-color, 50%);
+    background-color: @code-bg-color;
+    color: darken(@code-bg-color, 60%);
+    &.selected {
+      border: 1px solid darken(@code-bg-color, 50%);
+    }
+  }
+}
+
+.template-body .RichEditor-root {
+  min-height: 240px;
+  padding: @padding-small-horizontal;
+}
