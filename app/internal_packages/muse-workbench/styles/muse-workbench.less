@@ -1838,6 +1838,9 @@
 .muse-wb .mw-snapshot-sync-state.state-normal .mw-sync-dot {
   background: #2d8a55;
 }
+.muse-wb .mw-snapshot-sync-state.state-normal {
+  color: #267545;
+}
 .muse-wb .mw-snapshot-sync-state.state-checking .mw-sync-dot {
   background: var(--mw-accent);
 }
@@ -1848,10 +1851,10 @@
 .muse-wb .mw-snapshot-sync-state.state-authentication-required .mw-sync-dot,
 .muse-wb .mw-snapshot-sync-state.state-snapshot-corrupt .mw-sync-dot,
 .muse-wb .mw-snapshot-sync-state.state-sync-error .mw-sync-dot,
-.muse-wb .mw-snapshot-sync-state.is-stale .mw-sync-dot {
+.muse-wb .mw-snapshot-sync-state.is-stale:not(.state-normal) .mw-sync-dot {
   background: #c9372c;
 }
-.muse-wb .mw-snapshot-sync-state.is-stale {
+.muse-wb .mw-snapshot-sync-state.is-stale:not(.state-normal) {
   color: #a62d24;
 }
 .muse-wb .mw-sync-stale-mark {
