@@ -5,6 +5,7 @@ import ThreadListToolbar from './thread-list-toolbar';
 import ThreadListVertical from './thread-list-vertical';
 import ThreadListEmptyFolderBar from './thread-list-empty-folder-bar';
 import MessageListToolbar from './message-list-toolbar';
+import FixedMessageActions from './fixed-message-actions';
 import SelectedItemsStack from './selected-items-stack';
 import * as ThreadPermalinkHandler from './thread-permalink-handler';
 import { UnreadViewOptionsButton } from './unread-view-options';
@@ -49,6 +50,10 @@ export function activate() {
     location: WorkspaceStore.Location.MessageList.Toolbar,
   });
 
+  ComponentRegistry.register(FixedMessageActions, {
+    role: 'MuseWorkbench:MessageActions',
+  });
+
   ComponentRegistry.register(DownButton, {
     location: WorkspaceStore.Location.MessageList.Toolbar,
     modes: ['list'],
@@ -74,6 +79,7 @@ export function deactivate() {
   ComponentRegistry.unregister(ThreadListToolbar);
   ComponentRegistry.unregister(UnreadViewOptionsButton);
   ComponentRegistry.unregister(MessageListToolbar);
+  ComponentRegistry.unregister(FixedMessageActions);
   ComponentRegistry.unregister(MoveButtons);
   ComponentRegistry.unregister(FlagButtons);
   ComponentRegistry.unregister(UpButton);

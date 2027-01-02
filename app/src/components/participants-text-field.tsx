@@ -81,11 +81,24 @@ export default class ParticipantsTextField extends React.Component<
   };
 
   _completionNode = (
-    p: (Contact | ContactGroup) & { customComponent?: React.ComponentType<any> }
+    p: (Contact | ContactGroup) & {
+      customComponent?: React.ComponentType<any>;
+      enterpriseDirectoryContact?: boolean;
+      enterpriseDepartment?: string;
+    }
   ) => {
     const CustomComponent = p.customComponent;
     if (CustomComponent) return <CustomComponent token={p} />;
     if (p instanceof Contact) {
+      if (p.enterpriseDirectoryContact) {
+        return (
+          <span className="recipient-suggestion enterprise-recipient-suggestion" key={p.id}>
+            <Menu.NameEmailContent name={p.fullName()} email={p.email} />
+            <span className="enterprise-recipient-department">{p.enterpriseDepartment}</span>
+            <span className="enterprise-recipient-badge">企业</span>
+          </span>
+        );
+      }
       return (
         <span className="recipient-suggestion" key={p.id}>
           <Menu.NameEmailContent name={p.fullName()} email={p.email} />
@@ -120,9 +133,9 @@ export default class ParticipantsTextField extends React.Component<
     }
     const [groups, contacts] = await Promise.all([
       ContactStore.searchContactGroups(input),
-      ContactStore.searchContacts(input),
+      ContactStore.searchContacts(input, { limit: 8, accountId: this.props.draft?.accountId }),
     ]);
-    return [...groups, ...contacts];
+    return [...groups, ...contacts].slice(0, 8);
   };
 
   _removeSuggestion = (suggestion: Contact | ContactGroup): false | void => {
@@ -196,12 +209,11 @@ export default class ParticipantsTextField extends React.Component<
   _remove = (values: (string | Contact)[]) => {
     const field = this.props.field;
     const updates = {};
+    const removedEmails = new Set(
+      values.map((value) => (typeof value === 'string' ? value : value.email).trim().toLowerCase())
+    );
     updates[field] = this.props.participants[field].filter(
-      (p) =>
-        !(
-          values.includes(p.email) ||
-          values.map((o) => (typeof o === 'string' ? o : o.email)).includes(p.email)
-        )
+      (participant) => !removedEmails.has(participant.email.trim().toLowerCase())
     );
     this.props.change(updates);
   };
@@ -253,12 +265,20 @@ export default class ParticipantsTextField extends React.Component<
         updates[field] = [...this.props.participants[field]];
       }
 
+      const uniqueTokens = new Map<string, Contact>();
       for (const token of contactTokens) {
+        const normalizedEmail = token.email.trim().toLowerCase();
+        if (normalizedEmail) uniqueTokens.set(normalizedEmail, token);
+      }
+      for (const token of uniqueTokens.values()) {
+        const normalizedEmail = token.email.trim().toLowerCase();
         // first remove the participant from all the fields. This ensures
         // that drag and drop isn't "drag and copy." and you can't have the
         // same recipient in multiple places.
         for (const field of Object.keys(this.props.participants)) {
-          updates[field] = updates[field].filter((p) => p.email !== token.email);
+          updates[field] = updates[field].filter(
+            (participant) => participant.email.trim().toLowerCase() !== normalizedEmail
+          );
         }
 
         // add the participant to field

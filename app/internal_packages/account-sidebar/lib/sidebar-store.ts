@@ -162,7 +162,9 @@ class SidebarStore extends MailspringStore {
       return SidebarSection.forUserCategories(acc, opts);
     });
     const focused: any = FocusedPerspectiveStore.current();
-    if (focused.virtualFolderId) {
+    // A workspace change also rebuilds the sidebar. Refocusing a mailbox here
+    // would immediately replace the contacts or projects sheet with mail.
+    if (focused.virtualFolderId && FocusedPerspectiveStore.isShowingMail()) {
       const canonicalVirtualFolderId = MuseVirtualDirectoryStore.canonicalDirectoryId(
         focused.virtualFolderId
       );

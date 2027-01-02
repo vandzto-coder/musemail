@@ -46,6 +46,7 @@ class AddContactToolbarWithData extends React.Component<AddContactToolbarProps> 
 
   render() {
     const { perspective, accounts } = this.props;
+    if (perspective.type === 'enterprise') return null;
     const account = accountForNewContact(perspective, accounts);
 
     return (

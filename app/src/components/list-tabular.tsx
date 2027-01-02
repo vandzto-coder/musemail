@@ -11,6 +11,7 @@ export * from './list-data-source';
 import { ListDataSource } from './list-data-source';
 import { ListSelection } from './list-selection';
 import { ListTabularItem } from './list-tabular-item';
+import { appendThreadListDiagnostic } from '../thread-list-diagnostics';
 
 export class ListTabularColumn {
   name: string;
@@ -184,6 +185,7 @@ export class ListTabular extends Component<ListTabularProps, ListTabularState> {
   componentDidMount() {
     window.addEventListener('resize', this.onWindowResize, true);
     this.setupDataSource(this.props.dataSource);
+    this._recordThreadListDomState();
   }
 
   componentDidUpdate(prevProps: ListTabularProps, prevState: ListTabularState) {
@@ -196,6 +198,7 @@ export class ListTabular extends Component<ListTabularProps, ListTabularState> {
       this._scrollRegion.scrollTop = 0;
       this.setupDataSource(this.props.dataSource);
     }
+    this._recordThreadListDomState();
 
     if (this.updateRangeStateFiring) {
       this.updateRangeStateFiring = false;
@@ -217,6 +220,20 @@ export class ListTabular extends Component<ListTabularProps, ListTabularState> {
       window.clearTimeout(this._cleanupAnimationTimeout);
     }
     this._unlisten();
+  }
+
+  private _recordThreadListDomState() {
+    if (!(this.props.className || '').split(/\s+/).includes('thread-list')) return;
+    appendThreadListDiagnostic(
+      'thread-list-dom-state',
+      {
+        count: this.state.count,
+        loaded: this.state.loaded,
+        empty: this.state.empty,
+        renderedCount: this._listRowsEl?.querySelectorAll('.list-item').length || 0,
+      },
+      true
+    );
   }
 
   onWindowResize = () => {

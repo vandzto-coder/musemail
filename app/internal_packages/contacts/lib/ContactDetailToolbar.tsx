@@ -110,6 +110,7 @@ class ContactDetailToolbarWithData extends React.Component<ContactDetailToolbarP
 
   render() {
     const { perspective, editing } = this.props;
+    if (perspective.type === 'enterprise') return null;
     const actionSet = editing ? [] : this.actionSet();
     const editable = actionSet.length === 1 && actionSet[0].source !== 'mail';
 

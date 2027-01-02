@@ -79,6 +79,23 @@ export interface SnapshotSyncLogEvent {
   result: string;
   code: string;
   revision: number | null;
+  listKind?: 'mailbox' | 'virtual' | 'other';
+  folderRole?:
+    | 'inbox'
+    | 'sent'
+    | 'archive'
+    | 'drafts'
+    | 'spam'
+    | 'trash'
+    | 'snoozed'
+    | 'custom'
+    | 'none';
+  filter?: 'all' | 'unread' | 'attachments';
+  count?: number;
+  relatedCount?: number;
+  renderedCount?: number;
+  loaded?: boolean;
+  empty?: boolean;
 }
 
 export function snapshotDataIsStale(
@@ -107,6 +124,37 @@ export function sanitizeSnapshotSyncLogExport(text: string) {
           result: value.result,
           code: value.code,
           revision: value.revision ?? null,
+          ...(value.listKind === 'mailbox' ||
+          value.listKind === 'virtual' ||
+          value.listKind === 'other'
+            ? { listKind: value.listKind }
+            : {}),
+          ...(typeof value.folderRole === 'string' &&
+          [
+            'inbox',
+            'sent',
+            'archive',
+            'drafts',
+            'spam',
+            'trash',
+            'snoozed',
+            'custom',
+            'none',
+          ].includes(value.folderRole)
+            ? { folderRole: value.folderRole }
+            : {}),
+          ...(value.filter === 'all' || value.filter === 'unread' || value.filter === 'attachments'
+            ? { filter: value.filter }
+            : {}),
+          ...(Number.isSafeInteger(value.count) && value.count >= 0 ? { count: value.count } : {}),
+          ...(Number.isSafeInteger(value.relatedCount) && value.relatedCount >= 0
+            ? { relatedCount: value.relatedCount }
+            : {}),
+          ...(Number.isSafeInteger(value.renderedCount) && value.renderedCount >= 0
+            ? { renderedCount: value.renderedCount }
+            : {}),
+          ...(typeof value.loaded === 'boolean' ? { loaded: value.loaded } : {}),
+          ...(typeof value.empty === 'boolean' ? { empty: value.empty } : {}),
         });
       }
     } catch {

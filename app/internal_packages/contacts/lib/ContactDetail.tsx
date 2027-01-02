@@ -24,6 +24,7 @@ import { ContactDetailRead } from './ContactDetailRead';
 import { ContactDetailEdit } from './ContactDetailEdit';
 import { displayNameForContact } from './ContactDisplayName';
 import { Store, accountContactsPerspective } from './Store';
+import { EnterpriseDirectoryContact } from './EnterpriseDirectory';
 
 interface ContactDetailProps {
   editing: string | 'new' | false;
@@ -31,6 +32,8 @@ interface ContactDetailProps {
   groups: ContactGroup[];
   contacts: Contact[];
   focusedId?: string;
+  perspective?: import('./Store').ContactsPerspective;
+  enterpriseContact?: EnterpriseDirectoryContact | null;
 }
 
 interface ContactDetailState {
@@ -210,16 +213,25 @@ export class ContactDetailWithFocus extends React.Component<
 }
 
 export const ContactDetail: React.FunctionComponent<ContactDetailProps> = ListensToFluxStore(
-  ({ contacts, editing, newContactAccountId, groups }) => (
-    <FocusContainer collection="contact">
-      <ContactDetailWithFocus
-        contacts={contacts}
-        editing={editing}
-        newContactAccountId={newContactAccountId}
-        groups={groups}
-      />
-    </FocusContainer>
-  ),
+  ({ contacts, editing, newContactAccountId, groups, perspective, enterpriseContact }) => {
+    if (perspective?.type === 'enterprise') {
+      return (
+        <EnterpriseContactDetail contact={enterpriseContact} accountId={perspective.accountId} />
+      );
+    }
+    return (
+      <FocusContainer collection="contact">
+        <ContactDetailWithFocus
+          contacts={contacts}
+          editing={editing}
+          newContactAccountId={newContactAccountId}
+          groups={groups}
+          perspective={perspective}
+          enterpriseContact={enterpriseContact}
+        />
+      </FocusContainer>
+    );
+  },
   {
     stores: [Store],
     getStateFromStores: () => ({
@@ -227,6 +239,8 @@ export const ContactDetail: React.FunctionComponent<ContactDetailProps> = Listen
       newContactAccountId: Store.newContactAccountId(),
       groups: Store.groups(),
       contacts: Store.filteredContacts(),
+      perspective: Store.perspective(),
+      enterpriseContact: Store.selectedEnterpriseContact(),
     }),
   }
 );
@@ -236,3 +250,102 @@ ContactDetail.displayName = 'ContactDetail';
   minWidth: 360,
   maxWidth: 100000,
 };
+
+class EnterpriseContactDetail extends React.Component<
+  { contact: EnterpriseDirectoryContact | null; accountId: string },
+  { copied: boolean }
+> {
+  state = { copied: false };
+  _copyTimer?: NodeJS.Timeout;
+
+  componentWillUnmount() {
+    if (this._copyTimer) clearTimeout(this._copyTimer);
+  }
+
+  _copyEmail = () => {
+    const { contact } = this.props;
+    if (!contact?.emailValid || !contact.email) return;
+    require('@electron/remote').clipboard.writeText(contact.email);
+    this.setState({ copied: true });
+    if (this._copyTimer) clearTimeout(this._copyTimer);
+    this._copyTimer = setTimeout(() => this.setState({ copied: false }), 1400);
+  };
+
+  _writeEmail = () => {
+    const { contact, accountId } = this.props;
+    if (!contact?.emailValid || !contact.email) return;
+    const recipient = new Contact({
+      id: `enterprise-${accountId}-${contact.id}`,
+      accountId,
+      name: contact.name || contact.email,
+      email: contact.email,
+      source: 'enterprise',
+    });
+    Actions.composeNewDraftToRecipient(recipient);
+  };
+
+  _field(label: string, value?: string) {
+    if (!value) return null;
+    return (
+      <div className="enterprise-contact-detail-field" key={label}>
+        <span className="label">{label}</span>
+        <span className="value" title={value}>
+          {value}
+        </span>
+      </div>
+    );
+  }
+
+  render() {
+    const { contact } = this.props;
+    if (!contact) {
+      return (
+        <div className="contact-detail-column enterprise-contact-detail">
+          <div className="contacts-empty-state">
+            <div className="message">选择联系人查看详情</div>
+          </div>
+        </div>
+      );
+    }
+    const name = contact.name || contact.email || '未命名联系人';
+    return (
+      <div className="contact-detail-column enterprise-contact-detail enterprise-contact-detail-open">
+        <div className="enterprise-contact-detail-content">
+          <button
+            className="enterprise-detail-close"
+            type="button"
+            aria-label="关闭联系人详情"
+            title="关闭"
+            onClick={() => Store.setSelectedEnterpriseContact(null)}
+          >
+            ×
+          </button>
+          <h1 title={name}>{name}</h1>
+          {this._field('部门', contact.department)}
+          {this._field('邮箱', contact.email || undefined)}
+          {this._field('职位', contact.title)}
+          {this._field('分机', contact.extension)}
+          {this._field('手机', contact.mobile)}
+          <div className="enterprise-contact-detail-actions">
+            <button
+              type="button"
+              className="btn btn-emphasis"
+              disabled={!contact.emailValid || !contact.email}
+              onClick={this._writeEmail}
+            >
+              写邮件
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={!contact.emailValid || !contact.email}
+              onClick={this._copyEmail}
+            >
+              {this.state.copied ? '已复制' : '复制邮箱'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}

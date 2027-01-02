@@ -5,6 +5,7 @@ import ModelQuery from './query';
 import { Model } from './model';
 import { DatabaseChangeRecord } from '../stores/database-change-record';
 import { QueryResultSet } from './query-result-set';
+import { appendThreadListDiagnostic } from '../../thread-list-diagnostics';
 
 type QuerySubscriptionResult<T extends Model> = QueryResultSet<T> | number | T | T[];
 type QuerySubscriptionCallback<T extends Model> = (result: QuerySubscriptionResult<T>) => void;
@@ -312,6 +313,15 @@ export class QuerySubscription<T extends Model> {
   // Subclasses that report progress, like search, settle it here. A query that keeps failing
   // runs again on every change record, so only its first failure is reported.
   _onQueryFailed(error: Error) {
+    const modelName = this._query?.objectClass?.();
+    if (modelName === 'Thread' || modelName === 'Message') {
+      appendThreadListDiagnostic(`${modelName.toLowerCase()}-query-failed`, {
+        listKind: 'other',
+        folderRole: 'none',
+        loaded: false,
+        empty: true,
+      });
+    }
     if (this._queryFailureReported) {
       console.warn('QuerySubscription: query failed again', error);
       return;

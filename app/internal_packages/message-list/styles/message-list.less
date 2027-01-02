@@ -4,6 +4,10 @@
 @message-max-width: 800px;
 @message-spacing: 6px;
 
+#message-list [data-muse-action-selected='true'] {
+  box-shadow: inset 3px 0 #2457c5;
+}
+
 .tag-picker {
   .menu {
     .content-container {
@@ -94,6 +98,70 @@ body.platform-win32 {
   }
   .message-toolbar-arrow.disabled {
     opacity: 0.3;
+  }
+}
+
+.fixed-message-actions {
+  order: -100;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 8px;
+  height: 48px;
+  margin-left: 12px;
+  white-space: nowrap;
+
+  .fixed-message-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 10px;
+    border: 1px solid #d5d9df;
+    border-radius: 4px;
+    background: #fff;
+    color: #1f2329;
+    font-family: 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+
+    img.content-mask {
+      width: 16px;
+      height: 16px;
+      background-color: currentColor;
+    }
+    &:hover:not(:disabled) {
+      border-color: #2457c5;
+      background: #e8f0fe;
+      color: #2457c5;
+    }
+    &:active:not(:disabled) {
+      border-color: #2457c5;
+      background: #d6e3fd;
+      color: #2457c5;
+    }
+    &:focus-visible {
+      outline: 2px solid #2457c5;
+      outline-offset: 1px;
+    }
+    &:disabled {
+      border-color: #e3e6ea;
+      background: #f5f6f8;
+      color: #a4a9b1;
+      cursor: default;
+    }
+  }
+}
+
+@media (max-width: 1099px) {
+  .fixed-message-actions .fixed-message-action {
+    width: 32px;
+    padding: 0;
+    span {
+      display: none;
+    }
   }
 }
 

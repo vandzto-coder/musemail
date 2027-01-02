@@ -15,6 +15,100 @@ import { ContactsPerspective, Store } from './Store';
 import { writeContactsToTempVCF, importContactsFromPaths } from './VCFImportExport';
 import { ContactListContextMenu } from './ContactListContextMenu';
 import { displayNameForContact, initialsForContact } from './ContactDisplayName';
+import { EnterpriseDirectoryContact } from './EnterpriseDirectory';
+
+function EnterpriseDirectoryList({ contacts }: { contacts: EnterpriseDirectoryContact[] }) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const selected = Store.selectedEnterpriseContact();
+  const activeSelected = selected && contacts.some((contact) => contact.id === selected.id);
+  const onListKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      if (!Store.search()) return;
+      event.preventDefault();
+      Store.clearSearch();
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    if (!contacts.length) return;
+    event.preventDefault();
+    const currentIndex = contacts.findIndex((contact) => contact.id === selected?.id);
+    const delta = event.key === 'ArrowDown' ? 1 : -1;
+    const nextIndex =
+      currentIndex < 0 ? 0 : Math.max(0, Math.min(contacts.length - 1, currentIndex + delta));
+    const next = contacts[nextIndex];
+    Store.setSelectedEnterpriseContact(next.id);
+    listRef.current?.querySelector<HTMLElement>(`[data-contact-id="${next.id}"]`)?.focus();
+  };
+
+  return (
+    <div
+      className="enterprise-directory-view"
+      style={{ display: 'flex', flex: 1, minWidth: 320, flexDirection: 'column' }}
+    >
+      <div className="enterprise-directory-search-row">
+        <input
+          className="contact-search-input"
+          type="search"
+          aria-label="搜索企业通讯录"
+          placeholder="搜索全公司姓名、邮箱、部门或职位"
+          value={Store.search()}
+          onChange={(event) => Store.setSearch(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && Store.search()) {
+              event.preventDefault();
+              Store.clearSearch();
+            }
+          }}
+        />
+        <span className="enterprise-directory-count" aria-live="polite">
+          {contacts.length} 人
+        </span>
+      </div>
+      {contacts.length ? (
+        <div
+          className="enterprise-directory-list"
+          role="listbox"
+          aria-label="企业通讯录联系人"
+          aria-activedescendant={activeSelected ? `enterprise-contact-${selected.id}` : undefined}
+          ref={listRef}
+          onKeyDown={onListKeyDown}
+          style={{ overflow: 'auto', flex: 1 }}
+        >
+          {contacts.map((contact) => (
+            <div
+              id={`enterprise-contact-${contact.id}`}
+              className={`enterprise-directory-contact${selected?.id === contact.id ? ' selected' : ''}`}
+              role="option"
+              aria-selected={selected?.id === contact.id}
+              tabIndex={selected?.id === contact.id ? 0 : -1}
+              data-contact-id={contact.id}
+              key={contact.id}
+              title={`${contact.name || contact.email || '未命名联系人'} · ${contact.department}`}
+              onFocus={() => Store.setSelectedEnterpriseContact(contact.id)}
+              onClick={() => Store.setSelectedEnterpriseContact(contact.id)}
+            >
+              <span className="enterprise-directory-name">
+                {contact.name || contact.email || '未命名联系人'}
+              </span>
+              <span className="enterprise-directory-department">{contact.department}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="contacts-empty-state enterprise-directory-no-results">
+          <div className="message">
+            {Store.search() ? '没有匹配的联系人' : '尚未导入企业通讯录'}
+          </div>
+          {Store.search() && (
+            <button type="button" className="btn" onClick={() => Store.clearSearch()}>
+              清除搜索
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const ContactColumn = new ListTabular.Column({
   name: 'Item',
@@ -165,6 +259,10 @@ class ContactListWithData extends React.Component<ContactListProps, ContactListS
 
   render() {
     const { draggingFiles } = this.state;
+    if (this.props.perspective.type === 'enterprise') {
+      const contacts = Store.enterpriseContactsForPerspective();
+      return <EnterpriseDirectoryList contacts={contacts} />;
+    }
     return (
       <div
         className={`contact-list-drop-target${draggingFiles ? ' dragging-files' : ''}`}
@@ -209,8 +307,8 @@ export const ContactList = ListensToFluxStore(ContactListWithData, {
 
 ContactList.displayName = 'ContactList';
 ContactList.containerStyles = {
-  minWidth: 140,
-  maxWidth: 450,
+  minWidth: 320,
+  maxWidth: 320,
 };
 
 interface ContactListSearchWithDataProps {
@@ -220,6 +318,7 @@ interface ContactListSearchWithDataProps {
 }
 
 const ContactListSearchWithData = (props: ContactListSearchWithDataProps) => {
+  if (props.perspective.type === 'enterprise') return null;
   const searchEl = useRef<HTMLInputElement>(null);
   return (
     <div className="contact-search">

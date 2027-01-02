@@ -501,6 +501,10 @@ export class TokenizingTextField<T> extends React.Component<
   };
 
   _onInputKeydown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    const nativeEvent = event.nativeEvent as KeyboardEvent;
+    if ((event as any).isComposing || nativeEvent.isComposing || event.keyCode === 229) {
+      return;
+    }
     if (event.key === 'Delete' && event.shiftKey && this.props.onDismissCompletion) {
       const highlighted = (this.refs.completions as Menu).getSelectedItem();
       if (highlighted) {

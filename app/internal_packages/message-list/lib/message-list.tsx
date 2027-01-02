@@ -48,6 +48,8 @@ import {
   virtualMessageRowId,
 } from '../../../src/virtual-message-filter';
 import ReadingBusinessStrip from '../../muse-workbench/lib/reading-business-strip';
+import { MessageActionTargetStore } from './message-action-target-store';
+import ThreadListStore from '../../thread-list/lib/thread-list-store';
 
 type MinifiedBundle = { type: 'minifiedBundle'; messages: Message[] };
 type MessageOrBundle = Message | MinifiedBundle;
@@ -73,6 +75,7 @@ const { Menu, MenuItem } = require('@electron/remote');
 const PREF_REPLY_TYPE = 'core.sending.defaultReplyType';
 const PREF_RESTRICT_WIDTH = 'core.reading.restrictMaxWidth';
 const PREF_DESCENDING_ORDER = 'core.reading.descendingOrderMessageList';
+const messageScrollPositions = new Map<string, number>();
 
 class MessageList extends React.Component<Record<string, unknown>, MessageListState> {
   static displayName = 'MessageList';
@@ -87,6 +90,9 @@ class MessageList extends React.Component<Record<string, unknown>, MessageListSt
   MINIFY_THRESHOLD = 3;
 
   _messageListEl: HTMLElement;
+  _activeTargetContextKey: string | null = null;
+  _scrollContextKey: string | null = null;
+  _scrollElement: HTMLElement | null = null;
 
   constructor(props) {
     super(props);
@@ -94,11 +100,68 @@ class MessageList extends React.Component<Record<string, unknown>, MessageListSt
       minified: true,
       focusedMessageIndex: 0,
     });
+    this._activeTargetContextKey = MessageActionTargetStore.contextKey(
+      this.state.currentThread,
+      FocusedPerspectiveStore.current()
+    );
+    this._scrollContextKey = this._activeTargetContextKey;
   }
 
+  _onFixedMessageAction = (event: Event) => {
+    const { action, targetId, contextKey } = (event as CustomEvent).detail || {};
+    const currentKey = MessageActionTargetStore.contextKey(
+      MessageStore.thread(),
+      FocusedPerspectiveStore.current()
+    );
+    if (
+      this.state.loading ||
+      MessageStore.itemsLoading() ||
+      !this.state.currentThread ||
+      !targetId ||
+      contextKey !== currentKey ||
+      currentKey !== this._activeTargetContextKey ||
+      (ThreadListStore.dataSource()?.selection?.count() || 0) > 1
+    ) {
+      return;
+    }
+    if (action === 'forward') this._onForward(targetId);
+    if (action === 'reply' || action === 'reply-all') {
+      this._onComposeForExactMessage(action, targetId);
+    }
+  };
+
+  _saveScrollPosition = () => {
+    if (!this._scrollContextKey || !this._scrollElement) return;
+    messageScrollPositions.set(this._scrollContextKey, this._scrollElement.scrollTop);
+  };
+
+  _restoreScrollPosition = (key: string | null) => {
+    if (!key || !this._messageWrapEl) return;
+    const position = messageScrollPositions.get(key);
+    if (position === undefined) return;
+    this._messageWrapEl.scrollTop = position;
+  };
+
+  _onScrollContextChanged = () => {
+    const nextKey = MessageActionTargetStore.contextKey(
+      MessageStore.thread(),
+      FocusedPerspectiveStore.current()
+    );
+    if (nextKey === this._scrollContextKey) return;
+    this._saveScrollPosition();
+    this._scrollContextKey = nextKey;
+    this._restoreScrollPosition(nextKey);
+  };
+
   componentDidMount() {
+    document.addEventListener('muse:fixed-message-action', this._onFixedMessageAction);
     this._unsubscribers = [];
     this._unsubscribers.push(MessageStore.listen(this._onChange));
+    this._unsubscribers.push(FocusedPerspectiveStore.listen(this._onChange));
+    this._unsubscribers.push(MessageActionTargetStore.listen(this._onChange));
+    this._scrollElement = ReactDOM.findDOMNode(this._messageWrapEl) as HTMLElement;
+    this._scrollElement?.addEventListener('scroll', this._saveScrollPosition, { passive: true });
+    this._restoreScrollPosition(this._scrollContextKey);
   }
 
   shouldComponentUpdate(nextProps: Record<string, unknown>, nextState: MessageListState) {
@@ -106,10 +169,13 @@ class MessageList extends React.Component<Record<string, unknown>, MessageListSt
   }
 
   componentDidUpdate() {
-    // cannot remove
+    this._onScrollContextChanged();
   }
 
   componentWillUnmount() {
+    this._saveScrollPosition();
+    document.removeEventListener('muse:fixed-message-action', this._onFixedMessageAction);
+    this._scrollElement?.removeEventListener('scroll', this._saveScrollPosition);
     for (const unsubscribe of this._unsubscribers) {
       unsubscribe();
     }
@@ -171,7 +237,16 @@ class MessageList extends React.Component<Record<string, unknown>, MessageListSt
   }
 
   _messageActionContext() {
-    const message = this._lastMessage();
+    return this._messageActionContextForMessage(this._lastMessage());
+  }
+
+  _messageActionContextForId(messageId: string) {
+    const message = (this.state.messages || []).find((item) => item.id === messageId) || null;
+    if (!message || message.draft) return null;
+    return this._messageActionContextForMessage(message);
+  }
+
+  _messageActionContextForMessage(message: Message | null) {
     const row = this.state.currentThread;
     const perspective: any = FocusedPerspectiveStore.current();
     if (!message || !row) return null;
@@ -190,8 +265,10 @@ class MessageList extends React.Component<Record<string, unknown>, MessageListSt
       : null;
   }
 
-  _onComposeForExactMessage = (type: 'reply' | 'reply-all') => {
-    const context = this._messageActionContext();
+  _onComposeForExactMessage = (type: 'reply' | 'reply-all', messageId?: string) => {
+    const context = messageId
+      ? this._messageActionContextForId(messageId)
+      : this._messageActionContext();
     if (!context) return;
     if (context.virtual) {
       Actions.composeReply({
@@ -224,8 +301,10 @@ class MessageList extends React.Component<Record<string, unknown>, MessageListSt
     );
   };
 
-  _onForward = () => {
-    const context = this._messageActionContext();
+  _onForward = (messageId?: string) => {
+    const context = messageId
+      ? this._messageActionContextForId(messageId)
+      : this._messageActionContext();
     if (!context) return;
     if (context.virtual) {
       Actions.composeForward({
@@ -477,12 +556,41 @@ class MessageList extends React.Component<Record<string, unknown>, MessageListSt
           data-message-id={message.id}
           data-thread-id={currentThread.id}
           data-virtual-directory-id={(currentThread as any).virtualFolderId || undefined}
+          data-muse-action-selected={
+            MessageActionTargetStore.selectedMessageId(
+              MessageActionTargetStore.contextKey(currentThread, FocusedPerspectiveStore.current())
+            ) === message.id
+              ? 'true'
+              : undefined
+          }
+          className={
+            MessageActionTargetStore.selectedMessageId(
+              MessageActionTargetStore.contextKey(currentThread, FocusedPerspectiveStore.current())
+            ) === message.id
+              ? 'message-action-selected'
+              : undefined
+          }
           tabIndex={isFocused ? 0 : -1}
           aria-label={ariaLabel}
           onFocus={() => {
             if (idx !== this.state.focusedMessageIndex) {
               this.setState({ focusedMessageIndex: idx });
             }
+            if (!message.draft) {
+              const contextKey = MessageActionTargetStore.contextKey(
+                currentThread,
+                FocusedPerspectiveStore.current()
+              );
+              if (contextKey) MessageActionTargetStore.setTarget(contextKey, message.id);
+            }
+          }}
+          onClickCapture={() => {
+            if (message.draft) return;
+            const contextKey = MessageActionTargetStore.contextKey(
+              currentThread,
+              FocusedPerspectiveStore.current()
+            );
+            if (contextKey) MessageActionTargetStore.setTarget(contextKey, message.id);
           }}
         >
           <MessageItemContainer
@@ -605,6 +713,14 @@ class MessageList extends React.Component<Record<string, unknown>, MessageListSt
     const newState: any = this._getStateFromStores();
     const threadId = this.state.currentThread && this.state.currentThread.id;
     const nextThreadId = newState.currentThread && newState.currentThread.id;
+    const nextContextKey = MessageActionTargetStore.contextKey(
+      newState.currentThread,
+      FocusedPerspectiveStore.current()
+    );
+    if (nextContextKey !== this._activeTargetContextKey) {
+      MessageActionTargetStore.clearForContext(nextContextKey);
+      this._activeTargetContextKey = nextContextKey;
+    }
     if (threadId !== nextThreadId) {
       newState.minified = true;
       newState.focusedMessageIndex = 0;
@@ -716,6 +832,12 @@ class MessageList extends React.Component<Record<string, unknown>, MessageListSt
           if (bundleIndex !== this.state.focusedMessageIndex) {
             this.setState({ focusedMessageIndex: bundleIndex });
           }
+          MessageActionTargetStore.clearTarget(
+            MessageActionTargetStore.contextKey(
+              this.state.currentThread,
+              FocusedPerspectiveStore.current()
+            )
+          );
         }}
         key={Utils.generateTempId()}
       >

@@ -334,6 +334,20 @@ describe('TokenizingTextField', function () {
     })
   );
 
+  it('does not confirm an autocomplete result while an IME composition is active', function () {
+    this.completions = [participant4];
+    fireEvent.change(this.renderedInput, { target: { value: 'abc' } });
+    fireEvent.keyDown(this.renderedInput, {
+      key: 'Enter',
+      keyCode: 13,
+      isComposing: true,
+    });
+    expect(this.propAdd).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(this.renderedInput, { key: 'Enter', keyCode: 229 });
+    expect(this.propAdd).not.toHaveBeenCalled();
+  });
+
   describe('when the user presses tab', function () {
     // Note: fireEvent creates real DOM events; we cannot inject spy functions
     // for preventDefault/stopPropagation. We test observable behavior instead.
@@ -710,9 +724,9 @@ describe('TokenizingTextField.Token', function () {
 });
 
 function __range__(left, right, inclusive) {
-  let range = [];
-  let ascending = left < right;
-  let end = !inclusive ? right : ascending ? right + 1 : right - 1;
+  const range = [];
+  const ascending = left < right;
+  const end = !inclusive ? right : ascending ? right + 1 : right - 1;
   for (let i = left; ascending ? i < end : i > end; ascending ? i++ : i--) {
     range.push(i);
   }

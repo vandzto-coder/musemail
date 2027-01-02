@@ -18,6 +18,10 @@ import ThreadListDataSource, {
 } from './thread-list-data-source';
 import { isVirtualMessagePerspective } from '../../../src/virtual-message-filter';
 import { attachDateGroupMetadata, MuseListFilter } from '../../../src/thread-list-ui-utils';
+import {
+  appendThreadListDiagnostic,
+  type ThreadListDiagnosticRole,
+} from '../../../src/thread-list-diagnostics';
 import * as Utils from '../../../src/flux/models/utils';
 import MuseVirtualDirectoryStore from '../../account-sidebar/lib/muse-virtual-directory-store';
 
@@ -80,6 +84,28 @@ class ThreadListStore extends MailspringStore {
 
     const perspective: any = FocusedPerspectiveStore.current();
     this._lastPerspective = perspective;
+    const virtual = isVirtualMessagePerspective(perspective);
+    const categories = perspective?.categories?.() || [];
+    const role = perspective?.categoriesSharedRole?.() || categories[0]?.role || 'custom';
+    const safeRole: ThreadListDiagnosticRole = [
+      'inbox',
+      'sent',
+      'archive',
+      'drafts',
+      'spam',
+      'trash',
+      'snoozed',
+    ].includes(role)
+      ? role
+      : categories.length > 0
+        ? 'custom'
+        : 'none';
+    const listKind = virtual ? 'virtual' : categories.length > 0 ? 'mailbox' : 'other';
+    appendThreadListDiagnostic('list-source-started', {
+      listKind,
+      folderRole: virtual ? 'custom' : safeRole,
+      filter: this._listFilter,
+    });
     if (this._listFilter !== 'all' || isVirtualMessagePerspective(perspective)) {
       this._dataSource = new ListTabular.DataSource.Empty();
       this.trigger(this);
@@ -92,12 +118,25 @@ class ThreadListStore extends MailspringStore {
           }
           this._dataSource?.cleanup();
           this._dataSource = dataSource;
+          appendThreadListDiagnostic('array-source-ready', {
+            listKind,
+            folderRole: virtual ? 'custom' : safeRole,
+            filter: this._listFilter,
+            count: dataSource.count(),
+            loaded: dataSource.loaded(),
+            empty: dataSource.empty(),
+          });
           this._dataSourceUnlisten = this._dataSource.listen(this._onDataChanged, this);
           this.trigger(this);
         })
         .catch((error) => {
           if (generation !== this._filterGeneration) return;
           console.error('Muse Workbench: could not build the filtered message list.', error);
+          appendThreadListDiagnostic('array-source-error', {
+            listKind,
+            folderRole: virtual ? 'custom' : safeRole,
+            filter: this._listFilter,
+          });
           this._dataSource?.cleanup();
           this._dataSource = new ListTabular.DataSource.Empty();
           this.trigger(this);
@@ -111,11 +150,25 @@ class ThreadListStore extends MailspringStore {
         threadsSubscription,
         Array.isArray(perspective.virtualMessageIds) ? perspective.virtualMessageIds : null,
         perspective.virtualFolderId || null,
-        perspective.uncertainMessageIds || []
+        perspective.uncertainMessageIds || [],
+        safeRole
       );
       this._dataSourceUnlisten = this._dataSource.listen(this._onDataChanged, this);
+      appendThreadListDiagnostic('thread-source-created', {
+        listKind,
+        folderRole: safeRole,
+        filter: this._listFilter,
+        count: this._dataSource.count(),
+        loaded: this._dataSource.loaded(),
+        empty: this._dataSource.empty(),
+      });
     } else {
       this._dataSource = new ListTabular.DataSource.Empty();
+      appendThreadListDiagnostic('thread-source-missing', {
+        listKind,
+        folderRole: safeRole,
+        filter: this._listFilter,
+      });
     }
 
     this.trigger(this);
@@ -133,8 +186,9 @@ class ThreadListStore extends MailspringStore {
     if (isVirtualMessagePerspective(perspective)) {
       const virtualMessageIds = [...new Set<string>(perspective.virtualMessageIds || [])];
       if (virtualMessageIds.length === 0) return dataSource;
-      const messages = await DatabaseStore.findAll<Message>(Message)
-        .where(Message.attributes.id.in(virtualMessageIds));
+      const messages = await DatabaseStore.findAll<Message>(Message).where(
+        Message.attributes.id.in(virtualMessageIds)
+      );
       const visibleMessages = messages
         .filter(
           (message) =>
@@ -150,10 +204,18 @@ class ThreadListStore extends MailspringStore {
             right.date instanceof Date ? right.date.getTime() : Number(right.date) || 0;
           return rightDate - leftDate || left.id.localeCompare(right.id);
         });
+      appendThreadListDiagnostic('virtual-message-query', {
+        listKind: 'virtual',
+        folderRole: 'custom',
+        filter,
+        count: messages.length,
+        relatedCount: visibleMessages.length,
+      });
       if (visibleMessages.length === 0) return dataSource;
       const threadIds = [...new Set(visibleMessages.map((message) => message.threadId))];
-      const threads = await DatabaseStore.findAll<Thread>(Thread)
-        .where(Thread.attributes.id.in(threadIds));
+      const threads = await DatabaseStore.findAll<Thread>(Thread).where(
+        Thread.attributes.id.in(threadIds)
+      );
       const threadsById = new Map(threads.map((thread) => [thread.id, thread]));
       const uncertainIds = perspective.uncertainMessageIds || [];
       const rows = visibleMessages
@@ -170,10 +232,33 @@ class ThreadListStore extends MailspringStore {
         })
         .filter(Boolean);
       dataSource.setItems(attachDateGroupMetadata(rows, timestampForThreadListItem));
+      appendThreadListDiagnostic('virtual-row-build', {
+        listKind: 'virtual',
+        folderRole: 'custom',
+        filter,
+        count: visibleMessages.length,
+        relatedCount: rows.length,
+        loaded: true,
+        empty: rows.length === 0,
+      });
       return dataSource;
     }
 
     const categories = perspective.categories?.() || [];
+    const role = perspective?.categoriesSharedRole?.() || categories[0]?.role || 'custom';
+    const safeRole: ThreadListDiagnosticRole = [
+      'inbox',
+      'sent',
+      'archive',
+      'drafts',
+      'spam',
+      'trash',
+      'snoozed',
+    ].includes(role)
+      ? role
+      : categories.length > 0
+        ? 'custom'
+        : 'none';
     let query;
     if (categories.length > 0) {
       query = DatabaseStore.findAll<Thread>(Thread).where(
@@ -192,6 +277,12 @@ class ThreadListStore extends MailspringStore {
     }
 
     const threads = await query;
+    appendThreadListDiagnostic('filtered-thread-query', {
+      listKind: categories.length > 0 ? 'mailbox' : 'other',
+      folderRole: safeRole,
+      filter,
+      count: threads.length,
+    });
     const visibleThreads = threads.filter((thread) =>
       filter === 'unread'
         ? thread.unread
@@ -201,8 +292,9 @@ class ThreadListStore extends MailspringStore {
     );
     if (visibleThreads.length === 0) return dataSource;
     const threadIds = visibleThreads.map((thread) => thread.id);
-    const messages = await DatabaseStore.findAll<Message>(Message)
-      .where(Message.attributes.threadId.in(threadIds));
+    const messages = await DatabaseStore.findAll<Message>(Message).where(
+      Message.attributes.threadId.in(threadIds)
+    );
     const messagesByThread = new Map<string, Message[]>();
     messages.forEach((message) => {
       const group = messagesByThread.get(message.threadId) || [];
@@ -215,6 +307,15 @@ class ThreadListStore extends MailspringStore {
       return row;
     });
     dataSource.setItems(attachDateGroupMetadata(rows, timestampForThreadListItem));
+    appendThreadListDiagnostic('filtered-row-build', {
+      listKind: categories.length > 0 ? 'mailbox' : 'other',
+      folderRole: safeRole,
+      filter,
+      count: visibleThreads.length,
+      relatedCount: rows.length,
+      loaded: true,
+      empty: rows.length === 0,
+    });
     return dataSource;
   }
 
@@ -255,6 +356,13 @@ class ThreadListStore extends MailspringStore {
         const selected = source.selection.items();
         source.selection.remove(selected.filter((item) => !visibleIds.has(item.id)));
         source.setItems(items);
+        appendThreadListDiagnostic('array-source-refreshed', {
+          listKind: isVirtualMessagePerspective(perspective) ? 'virtual' : 'mailbox',
+          filter,
+          count: items.length,
+          loaded: true,
+          empty: items.length === 0,
+        });
 
         if (focusedBeforeRefresh) {
           // setItems can synchronously emit a selection change and clear FocusedContentStore.

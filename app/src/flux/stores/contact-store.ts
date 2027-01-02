@@ -5,8 +5,74 @@ import DatabaseStore from './database-store';
 import { AccountStore } from './account-store';
 import ComponentRegistry from '../../registries/component-registry';
 import { ContactGroup } from 'mailspring-exports';
+import {
+  EnterpriseDirectoryContact,
+  enterpriseContactsForAutocomplete,
+} from '../../../internal_packages/contacts/lib/EnterpriseDirectory';
 
 const REMOVED_SUGGESTIONS_KEY = 'core.contacts.removedSuggestions';
+
+/** Merge database/extension suggestions with the current account's local directory. */
+export function rankContactSuggestions(
+  search: string,
+  existing: Contact[],
+  enterprise: EnterpriseDirectoryContact[],
+  accountId: string | null,
+  removedEmails: string[],
+  limit: number
+) {
+  const normalizedSearch = search.trim().toLowerCase();
+  const removed = new Set(removedEmails.map((email) => email.trim().toLowerCase()));
+  const byEmail = new Map<string, Contact>();
+  existing.forEach((contact) => {
+    const email = contact.email.trim().toLowerCase();
+    if (email && !removed.has(email)) byEmail.set(email, contact);
+  });
+
+  if (accountId) {
+    enterprise
+      .filter((contact) => contact.emailValid)
+      .filter((contact) => {
+        const searchable = [
+          contact.name,
+          contact.email,
+          contact.department,
+          contact.title || '',
+          contact.extension || '',
+          contact.mobile || '',
+        ];
+        return searchable.some((value) => value.toLowerCase().includes(normalizedSearch));
+      })
+      .forEach((entry) => {
+        const email = entry.email.trim().toLowerCase();
+        if (!email || removed.has(email) || byEmail.get(email)?.source === 'enterprise') return;
+        const contact: any = new Contact({
+          id: `enterprise-${accountId}-${entry.id}`,
+          accountId,
+          source: 'enterprise',
+          name: entry.name || entry.email,
+          email: entry.email.trim(),
+        });
+        contact.enterpriseDirectoryContact = true;
+        contact.enterpriseDepartment = entry.department;
+        byEmail.set(email, contact as Contact);
+      });
+  }
+
+  return Array.from(byEmail.values())
+    .map((contact, index) => {
+      const name = (contact.name || '').trim().toLowerCase();
+      const email = (contact.email || '').trim().toLowerCase();
+      const isPrefix = name.startsWith(normalizedSearch) || email.startsWith(normalizedSearch);
+      return { contact, index, isPrefix };
+    })
+    .sort((left, right) => {
+      if (left.isPrefix !== right.isPrefix) return left.isPrefix ? -1 : 1;
+      return left.index - right.index;
+    })
+    .slice(0, limit)
+    .map((entry) => entry.contact);
+}
 
 /**
 Public: ContactStore provides convenience methods for searching contacts and
@@ -38,8 +104,8 @@ class ContactStore extends MailspringStore {
   //
   // Returns an {Array} of matching {Contact} models
   //
-  searchContacts(_search: string, options: { limit?: number } = {}) {
-    const limit = Math.max(options.limit ? options.limit : 10, 0);
+  searchContacts(_search: string, options: { limit?: number; accountId?: string } = {}) {
+    const limit = Math.max(options.limit == null ? 10 : options.limit, 0);
     const search = _search.toLowerCase();
 
     const accountCount = AccountStore.accounts().length;
@@ -75,10 +141,27 @@ class ContactStore extends MailspringStore {
       for (const ext of extensions) {
         results = await ext.findAdditionalContacts(search, results);
       }
-      if (results.length > limit) {
-        results.length = limit;
+      results = this._distinctByEmail(results);
+      let enterprise: EnterpriseDirectoryContact[] = [];
+      if (options.accountId) {
+        try {
+          enterprise = enterpriseContactsForAutocomplete(
+            AppEnv.getConfigDirPath(),
+            options.accountId
+          );
+        } catch (error) {
+          // A damaged local directory must not affect the existing contacts and group sources.
+          console.warn('Could not read the local enterprise contacts file for autocomplete.');
+        }
       }
-      return results;
+      return rankContactSuggestions(
+        search,
+        results,
+        enterprise,
+        options.accountId || null,
+        this.removedSuggestions(),
+        limit
+      );
     }) as any as Promise<Contact[]>;
   }
 

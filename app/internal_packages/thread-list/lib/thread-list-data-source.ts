@@ -13,6 +13,10 @@ import {
   virtualMessageRows,
 } from '../../../src/virtual-message-filter';
 import { attachDateGroupMetadata } from '../../../src/thread-list-ui-utils';
+import {
+  appendThreadListDiagnostic,
+  type ThreadListDiagnosticRole,
+} from '../../../src/thread-list-diagnostics';
 
 export function createVirtualMessageRow(
   thread: Thread,
@@ -66,7 +70,8 @@ const _flatMapJoiningMessages = (
   $threadsResultSet,
   virtualMessageIds: string[] | null = null,
   virtualFolderId: string | null = null,
-  uncertainMessageIds: string[] = []
+  uncertainMessageIds: string[] = [],
+  folderRole: ThreadListDiagnosticRole = 'custom'
 ) => {
   // DatabaseView leverages `QuerySubscription` for threads /and/ for the
   // messages on each thread, which are passed to out as `thread.__messages`.
@@ -80,6 +85,18 @@ const _flatMapJoiningMessages = (
   return (
     $threadsResultSet
       .flatMapLatest((threadsResultSet) => {
+        appendThreadListDiagnostic(
+          'thread-query-result',
+          {
+            listKind: virtualMessageIds === null ? 'mailbox' : 'virtual',
+            folderRole: virtualMessageIds === null ? folderRole : 'custom',
+            count: threadsResultSet.count(),
+            relatedCount: threadsResultSet.models().length,
+            loaded: true,
+            empty: threadsResultSet.empty(),
+          },
+          true
+        );
         const missingIds = threadsResultSet.ids().filter((id) => !$messagesResultSets[id]);
         let promise = null;
         if (missingIds.length === 0) {
@@ -87,6 +104,16 @@ const _flatMapJoiningMessages = (
         } else {
           promise = DatabaseStore.findAll<Message>(Message, { threadId: missingIds }).then(
             (messages) => {
+              appendThreadListDiagnostic(
+                'thread-message-query',
+                {
+                  listKind: virtualMessageIds === null ? 'mailbox' : 'virtual',
+                  folderRole: virtualMessageIds === null ? folderRole : 'custom',
+                  count: missingIds.length,
+                  relatedCount: messages.length,
+                },
+                true
+              );
               return Promise.resolve([threadsResultSet, messages]);
             }
           );
@@ -145,6 +172,18 @@ const _flatMapJoiningMessages = (
             rowIds.push(row.id);
             modelsById[row.id] = row;
           });
+          appendThreadListDiagnostic(
+            'thread-list-rows-built',
+            {
+              listKind: 'virtual',
+              folderRole: 'custom',
+              count: threadsResultSet.models().length,
+              relatedCount: rowIds.length,
+              loaded: true,
+              empty: rowIds.length === 0,
+            },
+            true
+          );
           return Rx.Observable.from([
             new QueryResultSet<Thread>({
               _offset: 0,
@@ -164,6 +203,18 @@ const _flatMapJoiningMessages = (
           return clone;
         });
         attachDateGroupMetadata(ordered, timestampForThreadListItem);
+        appendThreadListDiagnostic(
+          'thread-list-rows-built',
+          {
+            listKind: 'mailbox',
+            folderRole,
+            count: threadsResultSet.models().length,
+            relatedCount: ordered.length,
+            loaded: true,
+            empty: ordered.length === 0,
+          },
+          true
+        );
 
         return Rx.Observable.from([
           QueryResultSet.setByApplyingModels(threadsResultSet, threadsWithMessages),
@@ -177,7 +228,8 @@ class ThreadListDataSource extends ObservableListDataSource {
     subscription,
     virtualMessageIds: string[] | null = null,
     virtualFolderId: string | null = null,
-    uncertainMessageIds: string[] = []
+    uncertainMessageIds: string[] = [],
+    folderRole: ThreadListDiagnosticRole = 'custom'
   ) {
     let $resultSetObservable = Rx.Observable.fromNamedQuerySubscription(
       'thread-list',
@@ -187,7 +239,8 @@ class ThreadListDataSource extends ObservableListDataSource {
       $resultSetObservable,
       virtualMessageIds,
       virtualFolderId,
-      uncertainMessageIds
+      uncertainMessageIds,
+      folderRole
     );
     super($resultSetObservable, subscription.replaceRange.bind(subscription));
   }

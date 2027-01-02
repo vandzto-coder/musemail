@@ -50,6 +50,8 @@
     background-color: @background-primary;
     position: absolute;
     z-index: 3;
+    max-height: 288px;
+    overflow-y: auto;
   }
 
   .content-container.empty {
@@ -147,6 +149,30 @@
       background: transparent;
       color: inherit;
       opacity: 0;
+    }
+  }
+  .enterprise-recipient-suggestion {
+    gap: 8px;
+    min-width: 0;
+    padding: 2px 4px;
+
+    .enterprise-recipient-department {
+      flex: 0 1 auto;
+      max-width: 140px;
+      overflow: hidden;
+      color: @text-color-subtle;
+      font-size: @font-size-small;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .enterprise-recipient-badge {
+      flex: 0 0 auto;
+      padding: 1px 5px;
+      border-radius: 8px;
+      background: color-mix(in srgb, @accent-primary 12%, transparent);
+      color: @accent-primary;
+      font-size: 10px;
+      line-height: 16px;
     }
   }
   .item:hover .remove-suggestion,

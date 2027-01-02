@@ -10,6 +10,7 @@ import {
 } from 'mailspring-exports';
 import { deriveMuseSyncStatus, MuseSyncStatusKind } from '../../../src/sync-status-utils';
 import MuseSnapshotSyncPanel from './muse-snapshot-sync-panel';
+import { InjectedComponentSet } from '../../../src/components/injected-component-set';
 
 interface ToolbarState {
   query: string;
@@ -487,6 +488,11 @@ export default class MuseWorkbenchToolbar extends React.Component<
           <kbd>Ctrl K</kbd>
         </form>
         <div className="mw-toolbar-spacer" />
+        <InjectedComponentSet
+          className="mw-fixed-message-actions-slot"
+          matching={{ role: 'MuseWorkbench:MessageActions' }}
+          containersRequired={false}
+        />
         <button
           type="button"
           className={`mw-sync-state state-${this.state.syncStatus.kind}`}

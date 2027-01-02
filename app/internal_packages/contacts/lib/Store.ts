@@ -2,6 +2,7 @@ import Rx from 'rx-lite';
 import {
   Account,
   AccountStore,
+  Actions,
   DatabaseStore,
   Contact,
   ContactGroup,
@@ -13,7 +14,15 @@ import {
 import MailspringStore from 'mailspring-store';
 import { ListTabular } from 'mailspring-component-kit';
 import { displayNameForContact } from './ContactDisplayName';
+import {
+  EnterpriseDirectoryContact,
+  enterpriseDepartments,
+  filterEnterpriseContacts,
+  readEnterpriseContactsCsv,
+} from './EnterpriseDirectory';
 
+const CONTACTS_MODE_KEY = 'core.contacts.directoryMode';
+const ENTERPRISE_ACCOUNT_KEY = 'core.contacts.enterpriseAccountId';
 class ContactsSectionStore extends MailspringStore {
   _perspective: ContactsPerspective = { type: 'unified' };
   _listSource = new ListTabular.DataSource.DumbArrayDataSource<Contact>();
@@ -22,6 +31,9 @@ class ContactsSectionStore extends MailspringStore {
   _contactsSubscription: MutableQuerySubscription<Contact>;
   _groups: ContactGroup[] = [];
   _books: ContactBook[] = [];
+  _enterpriseContactsByAccount: { [accountId: string]: EnterpriseDirectoryContact[] } = {};
+  _selectedEnterpriseContactId: string | null = null;
+  _contactMode: 'enterprise' | 'personal' = 'enterprise';
   _search = '';
   _filtered: Contact[] | null = null;
   _editing: string | 'new' | false = false;
@@ -29,6 +41,21 @@ class ContactsSectionStore extends MailspringStore {
 
   start() {
     if (this._contactsSubscription) return;
+
+    this._contactMode =
+      AppEnv.config.get(CONTACTS_MODE_KEY) === 'personal' ? 'personal' : 'enterprise';
+    this.reloadEnterpriseContacts();
+    if (this._contactMode === 'enterprise') {
+      const accountId = this.enterpriseAccountId();
+      if (accountId) {
+        this._perspective = {
+          type: 'enterprise',
+          accountId,
+          department: null,
+          label: '企业通讯录',
+        };
+      }
+    }
 
     this._contactsSubscription = new MutableQuerySubscription<Contact>(
       this._queryForPerspective(this._perspective)
@@ -75,6 +102,105 @@ class ContactsSectionStore extends MailspringStore {
 
   books() {
     return this._books;
+  }
+
+  contactMode() {
+    return this._contactMode;
+  }
+
+  setContactMode(mode: 'enterprise' | 'personal') {
+    if (this._contactMode === mode) return;
+    this._contactMode = mode;
+    AppEnv.config.set(CONTACTS_MODE_KEY, mode);
+    this._selectedEnterpriseContactId = null;
+    this._search = '';
+    if (mode === 'personal') {
+      this.setPerspective({ type: 'unified' });
+      return;
+    }
+    const accountId = this.enterpriseAccountId();
+    if (accountId)
+      this.setPerspective({ type: 'enterprise', accountId, department: null, label: '企业通讯录' });
+    else this.trigger();
+  }
+
+  enterpriseAccountId() {
+    if (this._perspective.type === 'enterprise') return this._perspective.accountId;
+    const stored = AppEnv.config.get(ENTERPRISE_ACCOUNT_KEY);
+    if (stored && AccountStore.accountForId(stored)) return stored;
+    return AccountStore.accounts()[0]?.id || null;
+  }
+
+  selectEnterpriseAccount(accountId: string) {
+    if (!AccountStore.accountForId(accountId)) return;
+    AppEnv.config.set(ENTERPRISE_ACCOUNT_KEY, accountId);
+    this._selectedEnterpriseContactId = null;
+    this._search = '';
+    this.setPerspective({ type: 'enterprise', accountId, department: null, label: '企业通讯录' });
+  }
+
+  enterpriseContactsForAccount(accountId: string) {
+    return this._enterpriseContactsByAccount[accountId] || [];
+  }
+
+  enterpriseCount(accountId: string) {
+    return this.enterpriseContactsForAccount(accountId).length;
+  }
+
+  enterpriseDepartments(accountId: string) {
+    return enterpriseDepartments(this.enterpriseContactsForAccount(accountId));
+  }
+
+  enterpriseDepartmentCount(accountId: string, department: string) {
+    return this.enterpriseContactsForAccount(accountId).filter(
+      (contact) => contact.department === department
+    ).length;
+  }
+
+  enterpriseContactsForPerspective() {
+    if (this._perspective.type !== 'enterprise') return [];
+    return filterEnterpriseContacts(
+      this.enterpriseContactsForAccount(this._perspective.accountId),
+      this._perspective.department,
+      this._search
+    );
+  }
+
+  selectedEnterpriseContact() {
+    if (this._perspective.type !== 'enterprise' || !this._selectedEnterpriseContactId) return null;
+    return (
+      this.enterpriseContactsForAccount(this._perspective.accountId).find(
+        (contact) => contact.id === this._selectedEnterpriseContactId
+      ) || null
+    );
+  }
+
+  setSelectedEnterpriseContact(id: string | null) {
+    if (this._selectedEnterpriseContactId === id) return;
+    this._selectedEnterpriseContactId = id;
+    this.trigger();
+  }
+
+  clearSearch() {
+    if (!this._search) return;
+    this._search = '';
+    this.repopulate();
+  }
+
+  reloadEnterpriseContacts(accountId?: string) {
+    const ids = accountId ? [accountId] : AccountStore.accountIds();
+    for (const id of ids) {
+      try {
+        this._enterpriseContactsByAccount[id] = readEnterpriseContactsCsv(
+          AppEnv.getConfigDirPath(),
+          id
+        ).contacts;
+      } catch (error) {
+        this._enterpriseContactsByAccount[id] = [];
+        console.error('Could not load one account’s local enterprise contacts file.', error);
+      }
+    }
+    this.trigger();
   }
 
   groups() {
@@ -137,10 +263,30 @@ class ContactsSectionStore extends MailspringStore {
   }
 
   setPerspective(perspective: ContactsPerspective) {
+    if (perspective.type === 'enterprise') {
+      this._contactMode = 'enterprise';
+      AppEnv.config.set(CONTACTS_MODE_KEY, 'enterprise');
+      AppEnv.config.set(ENTERPRISE_ACCOUNT_KEY, perspective.accountId);
+      Actions.setFocus({ collection: 'contact', item: null });
+      if (
+        this._perspective.type !== 'enterprise' ||
+        this._perspective.accountId !== perspective.accountId ||
+        this._perspective.department !== perspective.department
+      ) {
+        this._selectedEnterpriseContactId = null;
+      }
+      this._filtered = null;
+      this._perspective = perspective;
+      this.repopulate();
+      return;
+    }
     const q = this._queryForPerspective(perspective);
 
     this._filtered = null;
     this._perspective = perspective;
+    this._contactMode = 'personal';
+    AppEnv.config.set(CONTACTS_MODE_KEY, 'personal');
+    this._selectedEnterpriseContactId = null;
     this._search = '';
 
     if (q.sql() !== this._contactsSubscription.query().sql()) {
@@ -177,6 +323,12 @@ class ContactsSectionStore extends MailspringStore {
 
   repopulate() {
     const perspective = this._perspective;
+    if (perspective.type === 'enterprise') {
+      this._filtered = [];
+      this._listSource.setItems([]);
+      this.trigger();
+      return;
+    }
     let filtered = [...this._contacts];
 
     if (perspective.type === 'removed-suggestions') {
@@ -216,6 +368,7 @@ export type ContactsPerspectiveForGroup = {
 
 export type ContactsPerspective =
   | { type: 'unified' }
+  | { type: 'enterprise'; accountId: string; department: string | null; label: string }
   | {
       label: string;
       accountId: string;
