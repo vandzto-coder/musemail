@@ -166,12 +166,15 @@ function runCopyPlatformSpecificResources({ buildPath, platform }) {
   }
 }
 
-function runWriteCommitHashIntoPackage({ buildPath }) {
+function runWriteCommitHashIntoPackage({ buildPath, platform }) {
   const commit = execSync('git rev-parse HEAD').toString();
   const jsonPath = path.resolve(buildPath, 'package.json');
-  let jsonString = fs.readFileSync(jsonPath).toString();
-  jsonString = jsonString.replace('COMMIT_INSERTED_DURING_PACKAGING', commit.substr(0, 8));
-  fs.writeFileSync(jsonPath, jsonString);
+  const packageMetadata = JSON.parse(fs.readFileSync(jsonPath).toString());
+  packageMetadata.commitHash = commit.substr(0, 8);
+  if (platform === 'win32') {
+    packageMetadata.windowsTrayGuid = process.env.MUSE_WORKBENCH_WINDOWS_SIGNED_BUILD === '1';
+  }
+  fs.writeFileSync(jsonPath, JSON.stringify(packageMetadata, null, 2));
 }
 
 // For Electron versions that support the setuid sandbox on Linux, the

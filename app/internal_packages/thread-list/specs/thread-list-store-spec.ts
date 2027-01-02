@@ -1,5 +1,7 @@
 import {
   Actions,
+  DatabaseStore,
+  Message,
   Thread,
   QueryResultSet,
   WorkspaceStore,
@@ -22,6 +24,50 @@ const resultSet = (threads: Thread[]) =>
   }) as unknown as QueryResultSet<Thread>;
 
 describe('ThreadListStore', function () {
+  it('loads exact virtual messages without applying a zero-row query limit', async function () {
+    const message = new Message({
+      id: 'exact-message',
+      accountId: TEST_ACCOUNT_ID,
+      threadId: 'exact-thread',
+      subject: 'Exact synthetic message',
+      date: new Date('2026-12-30T01:00:00Z'),
+      from: [],
+      to: [],
+      draft: false,
+      unread: false,
+    });
+    const conversation = new Thread({
+      id: 'exact-thread',
+      accountId: TEST_ACCOUNT_ID,
+      subject: 'Exact synthetic message',
+    });
+    const queries: any[] = [];
+    spyOn(DatabaseStore, 'run').andCallFake((query: any) => {
+      queries.push(query);
+      const rows = query.objectClass() === 'Message' ? [message] : [conversation];
+      // Match SQLite's LIMIT 0 behavior so this test fails if the list requests zero rows.
+      return Promise.resolve(query.range().limit === 0 ? [] : rows);
+    });
+
+    const source = await (ThreadListStore as any)._createFilteredDataSource(
+      {
+        accountIds: [TEST_ACCOUNT_ID],
+        virtualFolderId: 'dir-exact-test',
+        virtualMessageIds: ['exact-message'],
+        uncertainMessageIds: [],
+      },
+      'all'
+    );
+
+    expect(queries.map((query) => query.objectClass())).toEqual(['Message', 'Thread']);
+    expect(queries.every((query) => query.range().limit !== 0)).toBe(true);
+    expect(source.count()).toBe(1);
+    expect(source.itemsCurrentlyInViewMatching(() => true)[0].virtualMessageId).toBe(
+      'exact-message'
+    );
+    source.cleanup();
+  });
+
   it('refreshes a changed message list for the same virtual directory without resetting focus', function () {
     const previous: any = {
       accountIds: [TEST_ACCOUNT_ID],

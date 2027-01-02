@@ -48,6 +48,7 @@ jobs:
         run: npm run build
         env:
           DEBUG: electron-packager
+          MUSE_WORKBENCH_WINDOWS_SIGNED_BUILD: '1'
 
       - name: Sign Application Files with Azure Trusted Signing
         uses: azure/trusted-signing-action@v0

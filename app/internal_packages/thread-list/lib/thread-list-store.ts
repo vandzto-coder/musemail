@@ -134,8 +134,7 @@ class ThreadListStore extends MailspringStore {
       const virtualMessageIds = [...new Set<string>(perspective.virtualMessageIds || [])];
       if (virtualMessageIds.length === 0) return dataSource;
       const messages = await DatabaseStore.findAll<Message>(Message)
-        .where(Message.attributes.id.in(virtualMessageIds))
-        .limit(0);
+        .where(Message.attributes.id.in(virtualMessageIds));
       const visibleMessages = messages
         .filter(
           (message) =>
@@ -154,8 +153,7 @@ class ThreadListStore extends MailspringStore {
       if (visibleMessages.length === 0) return dataSource;
       const threadIds = [...new Set(visibleMessages.map((message) => message.threadId))];
       const threads = await DatabaseStore.findAll<Thread>(Thread)
-        .where(Thread.attributes.id.in(threadIds))
-        .limit(0);
+        .where(Thread.attributes.id.in(threadIds));
       const threadsById = new Map(threads.map((thread) => [thread.id, thread]));
       const uncertainIds = perspective.uncertainMessageIds || [];
       const rows = visibleMessages
@@ -193,7 +191,7 @@ class ThreadListStore extends MailspringStore {
       liveSubscription.cancelPendingUpdate?.();
     }
 
-    const threads = await query.limit(0);
+    const threads = await query;
     const visibleThreads = threads.filter((thread) =>
       filter === 'unread'
         ? thread.unread
@@ -204,8 +202,7 @@ class ThreadListStore extends MailspringStore {
     if (visibleThreads.length === 0) return dataSource;
     const threadIds = visibleThreads.map((thread) => thread.id);
     const messages = await DatabaseStore.findAll<Message>(Message)
-      .where(Message.attributes.threadId.in(threadIds))
-      .limit(0);
+      .where(Message.attributes.threadId.in(threadIds));
     const messagesByThread = new Map<string, Message[]>();
     messages.forEach((message) => {
       const group = messagesByThread.get(message.threadId) || [];

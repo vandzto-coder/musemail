@@ -12,6 +12,7 @@ import { localized } from '../intl';
 import { waitForStatusNotifierHost } from './sni-host';
 import Application from './application';
 import { dockAndTrayMenuItems } from './dock-and-tray-menu';
+import { shouldUseWindowsTrayGuid } from './system-tray-manager-utils';
 
 // Windows remembers whether a tray icon is pinned to the taskbar or hidden in the
 // overflow flyout. Without a GUID it keys that choice by the executable's path, and
@@ -22,11 +23,21 @@ import { dockAndTrayMenuItems } from './dock-and-tray-menu';
 const WINDOWS_TRAY_GUID = 'a66c4fa1-dd67-4732-9609-776b8a41579c';
 
 function _createTray(platform: string, icon: NativeImage) {
-  // An unsigned executable ties the GUID to its path, and Windows then refuses to
-  // create the icon from any other path. Dev builds run an unsigned electron.exe
-  // from each checkout, so only packaged builds use the GUID. Electron rejects an
-  // explicit `undefined` GUID, so the argument is omitted everywhere else.
-  if (platform === 'win32' && app.isPackaged) {
+  // Windows binds an unsigned tray GUID to the executable path. Portable builds
+  // therefore omit it, while signed releases keep the stable GUID across updates.
+  // Older packages have no marker and retain the prior packaged-build behavior.
+  let signedBuildSupportsStableGuid = true;
+  if (app.isPackaged) {
+    try {
+      const buildMetadata = require(path.join(app.getAppPath(), 'package.json'));
+      if (typeof buildMetadata.windowsTrayGuid === 'boolean') {
+        signedBuildSupportsStableGuid = buildMetadata.windowsTrayGuid;
+      }
+    } catch {
+      // Preserve legacy behavior if metadata cannot be read.
+    }
+  }
+  if (shouldUseWindowsTrayGuid(platform, app.isPackaged, signedBuildSupportsStableGuid)) {
     return new Tray(icon, WINDOWS_TRAY_GUID);
   }
   return new Tray(icon);
